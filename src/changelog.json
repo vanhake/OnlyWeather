@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": 2,
+      "date": "2026-12-16",
+      "changes": [
+        "Auf Wunsch benachrichtigt dich die App bei amtlichen Warnungen vor Unwetter, Hagel, Nebel, Frost oder Hitze für deine Orte."
+      ]
+    },
+    {
       "id": 1,
       "date": "2026-11-23",
       "changes": [
