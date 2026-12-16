@@ -9,6 +9,7 @@ import { DIRECTIONS, loadSolar, normalizeSolar, saveSolar } from './solar-settin
 import { renderSolar } from './solar-view';
 import { compass, describeWeather } from './weathercodes';
 import { syncWidgetPlace } from './widget';
+import { initAlertSettings, syncAlertPlaces } from './alerts';
 import { pendingWhatsNew, showWhatsNew } from './whats-new';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -105,6 +106,7 @@ async function showForecast(): Promise<void> {
 function showPlace(direction = 0): void {
   place = places.current ?? defaultPlace;
   syncWidgetPlace(place);
+  syncAlertPlaces(places.places);
   renderPlaceTrack();
   $('#remove-place').hidden = places.length === 0;
   renderDots();
@@ -470,6 +472,7 @@ function init(): void {
   setupSearch();
   setupLegend();
   setupSwipe();
+  initAlertSettings();
   const firstVisit = places.length === 0;
   try {
     weatherMap = new WeatherMap($('#map'), place.lat, place.lon);

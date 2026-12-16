@@ -106,6 +106,22 @@
         <h2 id="daily-title">7 Tage</h2>
         <ol id="daily" class="daily"></ol>
       </section>
+
+      <section class="card" id="alerts-card" aria-label="Benachrichtigungen bei Unwetter" hidden>
+        <details class="legend-box alerts-box">
+          <summary>Benachrichtigungen bei Unwetter</summary>
+          <label class="alerts-switch">
+            <input id="alerts-enabled" type="checkbox" />
+            Bei amtlichen Warnungen für meine Orte benachrichtigen
+          </label>
+          <div id="alerts-categories" class="alerts-categories"></div>
+          <p id="alerts-hint" class="error small" hidden></p>
+          <p class="muted small">
+            Die App prüft etwa alle 30 Minuten die Warnungen des Deutschen Wetterdienstes für alle
+            gespeicherten Orte und meldet sich, wenn eine neue Warnung dazukommt.
+          </p>
+        </details>
+      </section>
     </main>
 
     <footer class="footer">
