@@ -86,6 +86,12 @@ public class AlertRulesTest {
     }
 
     @Test(expected = Exception.class)
+    public void parseOhneFeatureListeWirft() throws Exception {
+        // z. B. eine Fehlermeldung des GeoServers als JSON: darf nicht als "keine Warnung" gelten
+        AlertRules.parse("{\"exceptions\":[{\"code\":\"InvalidParameterValue\"}]}");
+    }
+
+    @Test(expected = Exception.class)
     public void parseHtmlWirft() throws Exception {
         AlertRules.parse("<html>Fehler</html>");
     }

@@ -45,9 +45,9 @@ jobs:
       - name: Web-App bauen und in das Android-Projekt kopieren
         run: npm run android:sync
 
-      - name: Debug-APK bauen
+      - name: Java-Tests und Debug-APK bauen
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
       - name: APK umbenennen
         run: |

@@ -1,5 +1,6 @@
 package de.onlyweather.app.alerts;
 
+import android.app.NotificationManager;
 import android.app.job.JobParameters;
 import android.app.job.JobService;
 import android.content.Context;
@@ -29,6 +30,8 @@ public class AlertJobService extends JobService {
         new Thread(() -> {
             try {
                 check(app);
+            } catch (RuntimeException e) {
+                // Ein Fehler im Hintergrund darf die App nicht beenden; beim nächsten Lauf erneut.
             } finally {
                 jobFinished(params, false);
             }
@@ -41,8 +44,16 @@ public class AlertJobService extends JobService {
         return true;
     }
 
-    static void check(Context context) {
+    /**
+     * synchronized: der einmalige und der periodische Job können gleichzeitig starten und würden
+     * sonst dieselbe neue Warnung zweimal melden.
+     */
+    static synchronized void check(Context context) {
         if (!AlertStore.isEnabled(context)) return;
+        // Sind Benachrichtigungen in Android blockiert, nichts als "gemeldet" verbuchen, damit
+        // laufende Warnungen nach dem Wiedererlauben noch gemeldet werden.
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || !nm.areNotificationsEnabled()) return;
         List<AlertStore.Place> places = AlertStore.getPlaces(context);
         AlertStore.pruneActive(context, places);
         Set<String> categories = AlertStore.getCategories(context);

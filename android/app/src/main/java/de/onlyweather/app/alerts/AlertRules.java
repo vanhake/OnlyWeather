@@ -104,9 +104,10 @@ public final class AlertRules {
     }
 
     public static List<Warning> parse(String json) throws JSONException {
-        JSONArray features = new JSONObject(json).optJSONArray("features");
+        // Ohne Feature-Liste ist es keine gültige Antwort (z. B. eine Fehlermeldung): nicht als
+        // "keine Warnung" werten, sonst käme eine noch laufende Warnung später erneut.
+        JSONArray features = new JSONObject(json).getJSONArray("features");
         List<Warning> out = new ArrayList<>();
-        if (features == null) return out;
         for (int i = 0; i < features.length(); i++) {
             JSONObject f = features.optJSONObject(i);
             JSONObject p = f == null ? null : f.optJSONObject("properties");
