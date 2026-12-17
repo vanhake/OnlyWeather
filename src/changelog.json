@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": 2,
+      "date": "2026-12-17",
+      "changes": [
+        "Beim Wischen zu einem anderen Ort gleiten jetzt alle Karten mit, nicht nur die oberste.",
+        "Auch weiter unten auf der Seite steht der Name des Orts jetzt oben in der Kopfzeile."
+      ]
+    },
+    {
       "id": 1,
       "date": "2026-11-23",
       "changes": [
