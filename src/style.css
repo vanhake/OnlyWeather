@@ -415,6 +415,12 @@ main {
 }
 .day:first-child { border-top: 0; }
 .day-name { grid-area: name; display: flex; flex-direction: column; }
+/* Wie sicher die Modelle für diesen Tag sind (Modellvergleich) */
+.day-conf { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.15rem; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.day-conf::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none; background: currentColor; }
+.conf-sure::before { background: #2e9e5b; }
+.conf-likely::before { background: #d9a400; }
+.conf-unsure::before { background: #d4483b; }
 .day-icon { grid-area: icon; font-size: 1.7rem; text-align: center; }
 .day-temp { grid-area: temp; display: flex; gap: 0.6rem; font-variant-numeric: tabular-nums; }
 .tmin { color: var(--muted); }
@@ -542,6 +548,7 @@ body.settings-open { overflow: hidden; }
 .dc-swatch { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
 .dc-swatch-temp { border-color: var(--temp); }
 .dc-swatch-feels { border-color: var(--feels); border-top-style: dashed; }
+.dc-swatch-band { height: 10px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--temp) 22%, transparent); vertical-align: -1px; }
 .dc-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -561,6 +568,7 @@ body.settings-open { overflow: hidden; }
 .dc-zero { stroke-dasharray: 4 3; }
 .dc-day-line { stroke: var(--border); stroke-width: 1; }
 .dc-day-label { font-size: 12px; font-weight: 600; fill: var(--text-2); }
+.dc-band { fill: color-mix(in srgb, var(--temp) 18%, transparent); stroke: none; }
 .dc-line-temp { fill: none; stroke: var(--temp); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .dc-line-feels { fill: none; stroke: var(--feels); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
 .dc-dot-temp { fill: var(--temp); stroke: var(--surface); stroke-width: 2; }

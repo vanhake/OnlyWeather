@@ -57,6 +57,11 @@ Android-App die Benachrichtigungen bei Unwetter.
   ECMWF IFS, Météo-France, UK Met Office, KNMI, DMI, MET Norway, NOAA GFS). Das Widget nutzt dasselbe
   Modell. Rechnet ein Modell weniger als 7 Tage voraus, zeigt die Liste nur diese Tage; Werte, die ein
   Modell nicht liefert, erscheinen als „–“.
+- Modellvergleich: Nach der Vorhersage lädt die App im Hintergrund fünf unabhängige Modelle (DWD ICON,
+  ECMWF IFS, Météo-France, UK Met Office, NOAA GFS). Die 7-Tage-Liste stuft jeden Tag als „sicher“,
+  „eher sicher“ oder „unsicher“ ein: Spanne der Höchst- und Tiefstwerte unter 2 °C, bis 4 °C oder
+  darüber; sind sich die Modelle beim Regen (ab 1 mm) uneins, eine Stufe vorsichtiger. Im Tab
+  „Temperatur“ zeigt ein Band die Spanne je Stunde. Fällt die Abfrage aus, fehlen nur diese Angaben.
 
 ### Widget (Android)
 
