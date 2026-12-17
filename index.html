@@ -15,7 +15,9 @@
   </head>
   <body>
     <header class="topbar">
-      <h1 class="brand"><img src="/favicon.svg" alt="" width="30" height="30" />OnlyWeather</h1>
+      <h1 class="brand"><img src="/favicon.svg" alt="" width="30" height="30" /><span class="brand-name">OnlyWeather</span></h1>
+      <!-- Ortsname, sobald der Name in der ersten Karte aus dem Bild gescrollt ist -->
+      <p id="topbar-place" class="topbar-place" aria-hidden="true" hidden></p>
       <div class="topbar-actions">
         <button id="open-settings" type="button" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙&#xFE0E;</button>
         <button id="add-place" type="button" class="icon-btn icon-btn-primary" title="Ort hinzufügen" aria-label="Ort hinzufügen" aria-expanded="false" aria-controls="search-panel">+</button>
@@ -81,7 +83,7 @@
         </div>
       </section>
 
-      <section class="card" aria-labelledby="daily-title">
+      <section id="daily-card" class="card" aria-labelledby="daily-title">
         <h2 id="daily-title">7 Tage</h2>
         <ol id="daily" class="daily"></ol>
       </section>

@@ -109,6 +109,7 @@ function showPlace(direction = 0): void {
   syncWidgetPlace(place);
   syncAlertPlaces(places.places);
   renderPlaceTrack();
+  $('#topbar-place').textContent = place.name;
   $('#remove-place').hidden = places.length === 0;
   renderDots();
   weatherMap?.setLocation(place.lat, place.lon);
@@ -137,15 +138,22 @@ function renderPlaceTrack(): void {
   setTrack(0, false);
 }
 
-/** Verschiebt den Namensstreifen um dx Pixel aus der Mittelstellung. */
+/**
+ * Inhalte aller Karten, die zum gewählten Ort gehören. Sie folgen beim Wischen dem Finger, damit man
+ * auch weiter unten auf der Seite sieht, dass die Geste ankommt. Die Kartenrahmen bleiben stehen.
+ */
+const PLACE_CONTENT = '#current-body, #hourly, .radar-card > :not(.sr-only), #daily-card > *';
+
+/** Verschiebt den Namensstreifen und die Karteninhalte um dx Pixel aus der Mittelstellung. */
 function setTrack(dx: number, animate: boolean): void {
   const track = $('#place-track');
   track.style.transition = animate ? 'transform 0.22s ease-out' : 'none';
   track.style.transform = `translateX(calc(-100% / 3 + ${dx}px))`;
-  const body = $('#current-body');
-  body.style.transition = animate ? 'transform 0.22s ease-out, opacity 0.22s' : 'none';
-  body.style.transform = dx ? `translateX(${dx * 0.35}px)` : '';
-  body.style.opacity = dx ? String(Math.max(0.3, 1 - Math.abs(dx) / 400)) : '';
+  for (const el of document.querySelectorAll<HTMLElement>(PLACE_CONTENT)) {
+    el.style.transition = animate ? 'transform 0.22s ease-out, opacity 0.22s' : 'none';
+    el.style.transform = dx ? `translateX(${dx * 0.35}px)` : '';
+    el.style.opacity = dx ? String(Math.max(0.3, 1 - Math.abs(dx) / 400)) : '';
+  }
 }
 
 function renderDots(): void {
@@ -164,6 +172,33 @@ function renderDots(): void {
       return dot;
     }),
   );
+}
+
+/**
+ * Zeigt den Ortsnamen in der Kopfzeile, sobald der Name in der ersten Karte unter der Kopfzeile
+ * verschwunden ist. So weiß man an jeder Scrollposition, welchen Ort man gerade anschaut.
+ */
+function setupStickyPlace(): void {
+  const topbar = $('.topbar');
+  const label = $('#topbar-place');
+  const name = $('.place');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const hidden = name.getBoundingClientRect().bottom <= topbar.getBoundingClientRect().bottom;
+    if (label.hidden === hidden) {
+      label.hidden = !hidden;
+      topbar.classList.toggle('show-place', hidden);
+    }
+  };
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  update();
 }
 
 let switching = false;
@@ -192,7 +227,7 @@ function switchTo(index: number, direction = Math.sign(index - places.index)): v
 }
 
 function slideIn(direction: number): void {
-  for (const el of document.querySelectorAll<HTMLElement>('#current-body, #hourly, #daily')) {
+  for (const el of document.querySelectorAll<HTMLElement>(`${PLACE_CONTENT}, #topbar-place`)) {
     el.classList.remove('slide-left', 'slide-right');
     void el.offsetWidth; // Animation neu starten
     el.classList.add(direction > 0 ? 'slide-left' : 'slide-right');
@@ -455,6 +490,7 @@ function init(): void {
   const openSearch = setupSearch();
   setupLegend();
   setupSwipe();
+  setupStickyPlace();
   const refreshAlerts = initAlertSettings(() => places.places);
   const openSettings = setupSettingsPage(() => refreshAlerts?.());
   $('#solar-open-settings').addEventListener('click', () => openSettings('#solar-section'));
