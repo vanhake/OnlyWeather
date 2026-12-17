@@ -33,9 +33,15 @@ Blitze und amtliche Unwetterwarnungen. Ohne Konto, ohne Werbung, ohne Tracking.
 
 ### Orte
 
-Über **+** einen Ort suchen und zur Liste hinzufügen, ⌖ setzt den eigenen Standort an die erste
-Stelle. Zwischen den Orten wechselt man durch Wischen nach links oder rechts oder über die Punkte
-unter dem Ortsnamen. Die Liste und der zuletzt gewählte Ort bleiben gespeichert.
+Über **+** einen Ort suchen und zur Liste hinzufügen; beim ersten Start öffnet sich die Suche von
+selbst. Zwischen den Orten wechselt man durch Wischen nach links oder rechts oder über die Punkte
+unter dem Ortsnamen. Die Liste und der zuletzt gewählte Ort bleiben gespeichert. Den eigenen
+Standort ermittelt die App nicht.
+
+### Einstellungen
+
+Das Zahnrad ⚙ oben öffnet die Einstellungen: die Solaranlage für den Tab „Sonne“ und in der
+Android-App die Benachrichtigungen bei Unwetter.
 
 ### Aktuelles Wetter und Vorhersage
 
@@ -61,6 +67,19 @@ Widget lässt sich in Breite und Höhe anpassen, je nach Breite erscheinen 3 bis
 aktualisiert sich alle 30 Minuten, ⟳ oben rechts lädt sofort neu, ein Tippen auf das Widget öffnet
 die App.
 
+### Benachrichtigungen bei Unwetter (Android)
+
+Auf Wunsch meldet sich die App, wenn der Deutsche Wetterdienst für einen der gespeicherten Orte
+eine neue amtliche Warnung herausgibt, auch wenn die App geschlossen ist:
+
+- einschalten über das Zahnrad ⚙ oben unter **Einstellungen → Benachrichtigungen**; Android fragt
+  dabei einmal nach der Erlaubnis,
+- auswählbar sind Unwetter und Gewitter, Hagel, Nebel, Frost, Glätte und extreme Hitze,
+- ebenso, für welche gespeicherten Orte benachrichtigt wird; neu hinzugefügte Orte sind
+  ausgewählt,
+- geprüft wird etwa alle 30 Minuten, für jede neue Warnung kommt genau eine Benachrichtigung mit
+  Ort, Zeitraum und Warntext. Wird eine Warnung nur verlängert, gibt es keine zweite.
+
 ### Detail-Tabs: Temperatur, Regen, Sonne
 
 Stundenwerte von heute 0 Uhr bis 48 Stunden nach jetzt. Beim Öffnen steht „Jetzt“ am linken Rand,
@@ -72,9 +91,9 @@ nach links gescrollt erscheint der bisherige Tagesverlauf.
   24 Stunden und danach, höchste Wahrscheinlichkeit mit Uhrzeit, dazu Balkendiagramme für
   Wahrscheinlichkeit und Menge.
 - **Sonne**: Sonnenauf- und -untergang, Tageslänge, UV-Index und Sonnenstunden. Wer eine
-  Solaranlage hat, hinterlegt Himmelsrichtung, Neigung und optional die Leistung in kWp. Die App
-  zeigt dann die Einstrahlung genau auf diese Modulebene und schätzt den Ertrag pro Stunde und für
-  die nächsten 7 Tage.
+  Solaranlage hat, hinterlegt in den Einstellungen (⚙ oder „Solaranlage einstellen“ im Tab)
+  Himmelsrichtung, Neigung und optional die Leistung in kWp. Die App zeigt dann die Einstrahlung
+  genau auf diese Modulebene und schätzt den Ertrag pro Stunde und für die nächsten 7 Tage.
 
 ### Regenradar
 
@@ -126,13 +145,13 @@ IP-Adresse des Geräts:
 
 | Dienst | Was übertragen wird |
 |---|---|
-| Open-Meteo (Vorhersage) | Koordinaten des gewählten Orts, auf ca. 1 km gerundet, und die Modulausrichtung aus dem Tab „Sonne“ |
+| Open-Meteo (Vorhersage) | Koordinaten des gewählten Orts, auf ca. 1 km gerundet, und die Modulausrichtung aus den Einstellungen |
 | Open-Meteo (Ortssuche) | der eingegebene Suchbegriff |
 | OpenStreetMap | die Kartenkacheln für den angezeigten Ausschnitt |
-| Deutscher Wetterdienst | der Kartenausschnitt für Radar, Blitze und Warnungen, beim Antippen der angetippte Punkt |
+| Deutscher Wetterdienst | der Kartenausschnitt für Radar, Blitze und Warnungen, beim Antippen der angetippte Punkt; bei eingeschalteten Benachrichtigungen im Hintergrund die Koordinaten der dafür ausgewählten gespeicherten Orte, auf ca. 1 km gerundet |
 
-Der Standort wird nur auf Knopfdruck und nur ungefähr abgefragt. Orte, Solar-Einstellungen und
-zwischengespeicherte Vorhersagen bleiben auf dem Gerät.
+Die App fragt den Standort des Geräts nicht ab. Orte, Einstellungen und zwischengespeicherte
+Vorhersagen bleiben auf dem Gerät.
 
 ## Datenquellen
 

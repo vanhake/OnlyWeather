@@ -32,19 +32,33 @@ describe('PlaceList', () => {
     expect(list.current?.name).toBe('Berlin');
   });
 
-  it('hält den GPS-Standort an erster Stelle und aktualisiert ihn', () => {
+  it('behält einen früheren GPS-Eintrag als normalen Ort', () => {
+    localStorage.setItem(
+      'onlyweather.places',
+      JSON.stringify([{ name: 'Mein Standort', lat: 48.1, lon: 11.6, gps: true, detail: '48.10°, 11.60°' }, koeln]),
+    );
+    const list = new PlaceList();
+    expect(list.places.map((p) => p.name)).toEqual(['Mein Standort', 'Köln']);
+    expect(list.places[0]).not.toHaveProperty('gps');
+    expect('setGps' in list).toBe(false);
+  });
+
+  it('fasst einen neuen Ort mit dem früheren GPS-Eintrag zusammen', () => {
+    localStorage.setItem('onlyweather.places', JSON.stringify([{ name: 'Mein Standort', lat: 50.94, lon: 6.96, gps: true }]));
     const list = new PlaceList();
     list.add(koeln);
-    list.setGps({ name: 'Mein Standort', lat: 48.1, lon: 11.6 });
-    list.setGps({ name: 'Mein Standort', lat: 48.2, lon: 11.5 });
-    expect(list.places).toHaveLength(2);
-    expect(list.places[0]).toMatchObject({ gps: true, lat: 48.2 });
-    expect(list.index).toBe(0);
+    expect(list.places).toHaveLength(1);
   });
 
   it('übernimmt den einzelnen Ort aus älteren Versionen', () => {
     localStorage.setItem('onlyweather.place', JSON.stringify(koeln));
     const list = new PlaceList();
     expect(list.places).toEqual([koeln]);
+  });
+
+  it('übernimmt den alten Einzelort „Mein Standort“ als normalen Ort', () => {
+    localStorage.setItem('onlyweather.place', JSON.stringify({ name: 'Mein Standort', lat: 48.1, lon: 11.6 }));
+    const list = new PlaceList();
+    expect(list.places).toEqual([{ name: 'Mein Standort', lat: 48.1, lon: 11.6 }]);
   });
 });

@@ -1,11 +1,33 @@
 {
   "entries": [
     {
-      "id": 2,
+      "id": 5,
       "date": "2026-12-17",
       "changes": [
         "Beim Wischen zu einem anderen Ort gleiten jetzt alle Karten mit, nicht nur die oberste.",
-        "Auch weiter unten auf der Seite steht der Name des Orts jetzt oben in der Kopfzeile."
+        "Wenn du nach unten scrollst, steht der Name des Orts oben in der Kopfzeile."
+      ]
+    },
+    {
+      "id": 4,
+      "date": "2026-12-17",
+      "changes": [
+        "Behoben: Unter Android 14 und neuer stürzte die App ab, sobald die Benachrichtigungen bei Unwetter eingeschaltet waren."
+      ]
+    },
+    {
+      "id": 3,
+      "date": "2026-12-17",
+      "changes": [
+        "Die Solaranlage stellst du jetzt in den Einstellungen ein, erreichbar über das Zahnrad oben oder „Solaranlage einstellen“ im Tab Sonne.",
+        "OnlyWeather fragt deinen Standort nicht mehr ab. Beim ersten Start suchst du einfach deinen Ort. Ein gespeicherter Eintrag „Mein Standort“ bleibt als normaler Ort erhalten."
+      ]
+    },
+    {
+      "id": 2,
+      "date": "2026-12-17",
+      "changes": [
+        "In der Android-App kannst du dich jetzt bei amtlichen Warnungen vor Unwetter, Hagel, Nebel, Frost, Glätte oder Hitze für deine Orte benachrichtigen lassen. Das stellst du über das Zahnrad oben ein."
       ]
     },
     {

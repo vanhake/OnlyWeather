@@ -19,7 +19,7 @@
       <!-- Ortsname, sobald der Name in der ersten Karte aus dem Bild gescrollt ist -->
       <p id="topbar-place" class="topbar-place" aria-hidden="true" hidden></p>
       <div class="topbar-actions">
-        <button id="locate" type="button" class="icon-btn" title="Meinen Standort verwenden" aria-label="Meinen Standort verwenden">⌖</button>
+        <button id="open-settings" type="button" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙&#xFE0E;</button>
         <button id="add-place" type="button" class="icon-btn icon-btn-primary" title="Ort hinzufügen" aria-label="Ort hinzufügen" aria-expanded="false" aria-controls="search-panel">+</button>
       </div>
       <form id="search-panel" class="search" role="search" autocomplete="off" hidden>
@@ -79,28 +79,7 @@
         </div>
         <div id="panel-sun" role="tabpanel" aria-labelledby="tab-sun" class="detail-panel" hidden>
           <div id="solar-content"><p class="muted">Lade Vorhersage …</p></div>
-          <details id="solar-settings" class="legend-box">
-            <summary>Solaranlage einstellen</summary>
-            <div class="solar-form">
-              <label>Ausrichtung
-                <select id="solar-dir"></select>
-              </label>
-              <label>Himmelsrichtung in Grad
-                <input id="solar-bearing" type="number" min="0" max="359" step="1" inputmode="numeric" />
-              </label>
-              <label>Neigung in Grad
-                <input id="solar-tilt" type="number" min="0" max="90" step="1" inputmode="numeric" />
-              </label>
-              <label>Leistung in kWp (optional)
-                <input id="solar-kwp" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]+)?" placeholder="z. B. 9,8" />
-              </label>
-            </div>
-            <p class="muted small">
-              Neigung: 0° = flach, 90° = senkrecht (Balkonkraftwerk am Geländer). Himmelsrichtung: 90° = Ost,
-              180° = Süd, 270° = West. Bei Ost-West-Dächern beide Seiten nacheinander einstellen oder die
-              Richtung der größeren Fläche wählen.
-            </p>
-          </details>
+          <button id="solar-open-settings" type="button" class="link-btn solar-link">Solaranlage einstellen</button>
         </div>
       </section>
 
@@ -108,7 +87,57 @@
         <h2 id="daily-title">7 Tage</h2>
         <ol id="daily" class="daily"></ol>
       </section>
+
     </main>
+
+    <div id="settings" class="settings-page" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <header class="topbar settings-bar">
+        <button id="settings-back" type="button" class="icon-btn" title="Zurück" aria-label="Zurück">←</button>
+        <h2 id="settings-title">Einstellungen</h2>
+      </header>
+      <div class="settings-body">
+        <section class="card" id="alerts-section" aria-labelledby="alerts-title" hidden>
+          <h2 id="alerts-title">Benachrichtigungen</h2>
+          <label class="alerts-switch">
+            <input id="alerts-enabled" type="checkbox" />
+            Bei amtlichen Warnungen benachrichtigen
+          </label>
+          <p id="alerts-hint" class="error small" hidden></p>
+          <h3>Wetter</h3>
+          <div id="alerts-categories" class="alerts-grid"></div>
+          <h3>Orte</h3>
+          <div id="alerts-places" class="alerts-grid"></div>
+          <p id="alerts-places-hint" class="muted small" hidden></p>
+          <p class="muted small">
+            Die App prüft etwa alle 30 Minuten die Warnungen des Deutschen Wetterdienstes für die
+            ausgewählten Orte und meldet sich, wenn eine neue Warnung dazukommt.
+          </p>
+        </section>
+        <section class="card" id="solar-section" aria-labelledby="solar-title">
+          <h2 id="solar-title">Solaranlage</h2>
+          <p class="muted small">Für die Einstrahlung und die Ertragsschätzung im Tab „Sonne“.</p>
+          <div class="solar-form">
+            <label>Ausrichtung
+              <select id="solar-dir"></select>
+            </label>
+            <label>Himmelsrichtung in Grad
+              <input id="solar-bearing" type="number" min="0" max="359" step="1" inputmode="numeric" />
+            </label>
+            <label>Neigung in Grad
+              <input id="solar-tilt" type="number" min="0" max="90" step="1" inputmode="numeric" />
+            </label>
+            <label>Leistung in kWp (optional)
+              <input id="solar-kwp" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]+)?" placeholder="z. B. 9,8" />
+            </label>
+          </div>
+          <p class="muted small">
+            Neigung: 0° = flach, 90° = senkrecht (Balkonkraftwerk am Geländer). Himmelsrichtung: 90° = Ost,
+            180° = Süd, 270° = West. Bei Ost-West-Dächern beide Seiten nacheinander einstellen oder die
+            Richtung der größeren Fläche wählen.
+          </p>
+        </section>
+      </div>
+    </div>
 
     <footer class="footer">
       <p>

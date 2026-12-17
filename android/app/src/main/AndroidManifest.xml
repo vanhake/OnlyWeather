@@ -37,6 +37,12 @@
                 android:resource="@xml/weather_widget_info" />
         </receiver>
 
+        <!-- Hintergrundprüfung für Unwetter-Benachrichtigungen -->
+        <service
+            android:name=".alerts.AlertJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -51,8 +57,11 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Standort für "Mein Standort" (Browser-Geolocation in der WebView). Der ungefähre
-         Standort genügt für das Wetter; die App fragt ohnehin ohne hohe Genauigkeit ab. -->
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <!-- Unwetter-Benachrichtigungen: anzeigen (ab Android 13 mit Rückfrage) und nach einem
+         Neustart weiter im Hintergrund prüfen -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Ab Android 14 Pflicht für Hintergrundjobs mit Netzbedingung (setRequiredNetworkType);
+         ohne sie lehnt JobScheduler den Job mit einer SecurityException ab. Wird ohne Rückfrage erteilt. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 </manifest>

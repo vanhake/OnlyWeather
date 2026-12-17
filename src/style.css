@@ -170,17 +170,6 @@ h2 { font-size: 1.1rem; }
   background: var(--border);
 }
 .dot[aria-selected='true']::before { background: var(--accent); }
-/* GPS-Standort als kleiner Pfeil statt Punkt */
-.dot-gps::before {
-  width: 0;
-  height: 0;
-  border-radius: 0;
-  background: none !important;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-bottom: 10px solid var(--border);
-}
-.dot-gps[aria-selected='true']::before { border-bottom-color: var(--accent); }
 @keyframes slide-from-right { from { transform: translateX(32px); opacity: 0; } }
 @keyframes slide-from-left { from { transform: translateX(-32px); opacity: 0; } }
 .slide-left { animation: slide-from-right 0.22s ease-out; }
@@ -507,6 +496,27 @@ main {
 .legend-box[open] summary::before { transform: rotate(90deg); }
 .legend-box[open] { padding-bottom: 0.6rem; }
 .legend-box > .legend:first-of-type, .legend-box > p { margin-top: 0; }
+
+/* ---- Einstellungsseite ---- */
+.settings-page {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.settings-page[hidden] { display: none; }
+body.settings-open { overflow: hidden; }
+.settings-bar { justify-content: flex-start; gap: 0.75rem; flex-wrap: nowrap; }
+.settings-body { display: grid; gap: 12px; padding: 12px 16px; max-width: 820px; margin: 0 auto; }
+.settings-body h3 { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin: 1rem 0 0.4rem; }
+.alerts-switch { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; margin-top: 0.5rem; }
+.alerts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 0.75rem; }
+.alerts-grid label { display: flex; gap: 0.4rem; align-items: center; color: var(--text-2); min-width: 0; }
+.alerts-grid label:has(input:disabled) { opacity: 0.55; }
+.settings-body > .card { scroll-margin-top: 4.5rem; }
+.settings-body .solar-form { margin-top: 0.6rem; }
+.solar-link { display: block; margin-top: 0.75rem; font-size: 0.9rem; color: var(--accent); }
 
 /* ---- Detailansichten Temperatur / Regen ---- */
 .dc-stats {
