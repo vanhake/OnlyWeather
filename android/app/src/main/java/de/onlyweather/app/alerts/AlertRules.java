@@ -24,9 +24,10 @@ public final class AlertRules {
     public static final String HAIL = "hail";
     public static final String FOG = "fog";
     public static final String FROST = "frost";
+    public static final String ICE = "ice";
     public static final String HEAT = "heat";
     public static final List<String> ALL = Collections.unmodifiableList(
-            java.util.Arrays.asList(STORM, HAIL, FOG, FROST, HEAT));
+            java.util.Arrays.asList(STORM, HAIL, FOG, FROST, ICE, HEAT));
 
     private static final String WMS = "https://maps.dwd.de/geoserver/dwd/wms";
     private static final String LAYER = "dwd:Warnungen_Gemeinden";
@@ -61,6 +62,7 @@ public final class AlertRules {
         if (e.contains("HAGEL")) out.add(HAIL);
         if (e.contains("NEBEL")) out.add(FOG);
         if (e.contains("FROST")) out.add(FROST);
+        if (e.contains("GLÄTTE") || e.contains("GLATTEIS")) out.add(ICE);
         if (e.contains("HITZE")) out.add(HEAT);
         return out;
     }

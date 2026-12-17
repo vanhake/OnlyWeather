@@ -10,6 +10,7 @@ import { renderSolar } from './solar-view';
 import { compass, describeWeather } from './weathercodes';
 import { syncWidgetPlace } from './widget';
 import { initAlertSettings, syncAlertPlaces } from './alerts';
+import { setupSettingsPage } from './settings';
 import { pendingWhatsNew, showWhatsNew } from './whats-new';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -472,7 +473,8 @@ function init(): void {
   setupSearch();
   setupLegend();
   setupSwipe();
-  initAlertSettings();
+  const refreshAlerts = initAlertSettings(() => places.places);
+  if (refreshAlerts) setupSettingsPage(refreshAlerts);
   const firstVisit = places.length === 0;
   try {
     weatherMap = new WeatherMap($('#map'), place.lat, place.lon);

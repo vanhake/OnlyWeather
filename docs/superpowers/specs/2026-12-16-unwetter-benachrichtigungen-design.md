@@ -62,3 +62,15 @@ README (Funktionen und Datenschutz-Tabelle) und `src/changelog.json` werden aktu
 
 ## Offen für die Umsetzung
 Genaue Platzierung des Einstellungsbereichs, Benachrichtigungskanal und Icon.
+
+## Nachtrag 2026-12-17 (vom Nutzer freigegeben)
+- Neue sechste Art **Glätte** (`ice`): `EVENT` enthält „GLÄTTE“ oder „GLATTEIS“.
+- Benachrichtigt wird **nur für gespeicherte Orte, nie für den GPS-Standort**.
+- Statt der Karte unter der 7-Tage-Liste gibt es ein **Zahnrad ⚙ oben**. Es öffnet die Seite
+  „Einstellungen“ mit dem Abschnitt „Benachrichtigungen“: Hauptschalter, die Wetterarten und je
+  gespeichertem Ort ein Häkchen. Neue Orte sind angehakt. Die Seite gibt es vorerst nur in der
+  Android-App. Die Zurück-Taste schließt sie über den Browserverlauf.
+- Die Auswahl der Orte speichert die Web-App als Menge abgewählter Orte (Schlüssel: auf 2 Stellen
+  gerundete Koordinaten). An Android gehen nur die ausgewählten Orte.
+- Gesondert umgesetzt: Standortermittlung entfernen (#27), Solar-Einstellungen auf die
+  Einstellungsseite (#28).

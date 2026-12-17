@@ -17,6 +17,7 @@
     <header class="topbar">
       <h1 class="brand"><img src="/favicon.svg" alt="" width="30" height="30" />OnlyWeather</h1>
       <div class="topbar-actions">
+        <button id="open-settings" type="button" class="icon-btn" title="Einstellungen" aria-label="Einstellungen" hidden>⚙&#xFE0E;</button>
         <button id="locate" type="button" class="icon-btn" title="Meinen Standort verwenden" aria-label="Meinen Standort verwenden">⌖</button>
         <button id="add-place" type="button" class="icon-btn icon-btn-primary" title="Ort hinzufügen" aria-label="Ort hinzufügen" aria-expanded="false" aria-controls="search-panel">+</button>
       </div>
@@ -107,22 +108,34 @@
         <ol id="daily" class="daily"></ol>
       </section>
 
-      <section class="card" id="alerts-card" aria-label="Benachrichtigungen bei Unwetter" hidden>
-        <details class="legend-box alerts-box">
-          <summary>Benachrichtigungen bei Unwetter</summary>
+    </main>
+
+    <div id="settings" class="settings-page" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <header class="topbar settings-bar">
+        <button id="settings-back" type="button" class="icon-btn" title="Zurück" aria-label="Zurück">←</button>
+        <h2 id="settings-title">Einstellungen</h2>
+      </header>
+      <div class="settings-body">
+        <section class="card" id="alerts-section" aria-labelledby="alerts-title" hidden>
+          <h2 id="alerts-title">Benachrichtigungen</h2>
           <label class="alerts-switch">
             <input id="alerts-enabled" type="checkbox" />
-            Bei amtlichen Warnungen für meine Orte benachrichtigen
+            Bei amtlichen Warnungen benachrichtigen
           </label>
-          <div id="alerts-categories" class="alerts-categories"></div>
           <p id="alerts-hint" class="error small" hidden></p>
+          <h3>Wetter</h3>
+          <div id="alerts-categories" class="alerts-grid"></div>
+          <h3>Orte</h3>
+          <div id="alerts-places" class="alerts-grid"></div>
+          <p id="alerts-places-hint" class="muted small" hidden></p>
           <p class="muted small">
-            Die App prüft etwa alle 30 Minuten die Warnungen des Deutschen Wetterdienstes für alle
-            gespeicherten Orte und meldet sich, wenn eine neue Warnung dazukommt.
+            Die App prüft etwa alle 30 Minuten die Warnungen des Deutschen Wetterdienstes für die
+            ausgewählten Orte und meldet sich, wenn eine neue Warnung dazukommt. Der eigene Standort
+            wird nicht geprüft.
           </p>
-        </details>
-      </section>
-    </main>
+        </section>
+      </div>
+    </div>
 
     <footer class="footer">
       <p>

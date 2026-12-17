@@ -66,9 +66,11 @@ die App.
 Auf Wunsch meldet sich die App, wenn der Deutsche Wetterdienst für einen der gespeicherten Orte
 eine neue amtliche Warnung herausgibt, auch wenn die App geschlossen ist:
 
-- einschalten unter **Benachrichtigungen bei Unwetter** unterhalb der 7-Tage-Liste; Android fragt
+- einschalten über das Zahnrad ⚙ oben unter **Einstellungen → Benachrichtigungen**; Android fragt
   dabei einmal nach der Erlaubnis,
-- auswählbar sind Unwetter und Gewitter, Hagel, Nebel, Frost und extreme Hitze,
+- auswählbar sind Unwetter und Gewitter, Hagel, Nebel, Frost, Glätte und extreme Hitze,
+- ebenso, für welche gespeicherten Orte benachrichtigt wird; neu hinzugefügte Orte sind
+  ausgewählt, der eigene Standort wird nie geprüft,
 - geprüft wird etwa alle 30 Minuten, für jede neue Warnung kommt genau eine Benachrichtigung mit
   Ort, Zeitraum und Warntext. Wird eine Warnung nur verlängert, gibt es keine zweite.
 
@@ -140,7 +142,7 @@ IP-Adresse des Geräts:
 | Open-Meteo (Vorhersage) | Koordinaten des gewählten Orts, auf ca. 1 km gerundet, und die Modulausrichtung aus dem Tab „Sonne“ |
 | Open-Meteo (Ortssuche) | der eingegebene Suchbegriff |
 | OpenStreetMap | die Kartenkacheln für den angezeigten Ausschnitt |
-| Deutscher Wetterdienst | der Kartenausschnitt für Radar, Blitze und Warnungen, beim Antippen der angetippte Punkt; bei eingeschalteten Benachrichtigungen im Hintergrund die Koordinaten aller gespeicherten Orte, auf ca. 1 km gerundet |
+| Deutscher Wetterdienst | der Kartenausschnitt für Radar, Blitze und Warnungen, beim Antippen der angetippte Punkt; bei eingeschalteten Benachrichtigungen im Hintergrund die Koordinaten der dafür ausgewählten gespeicherten Orte, auf ca. 1 km gerundet |
 
 Der Standort wird nur auf Knopfdruck und nur ungefähr abgefragt. Orte, Solar-Einstellungen und
 zwischengespeicherte Vorhersagen bleiben auf dem Gerät.

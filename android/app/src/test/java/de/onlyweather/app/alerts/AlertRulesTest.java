@@ -31,7 +31,9 @@ public class AlertRulesTest {
     public void nebelFrostUndGlaette() {
         assertEquals(set("fog"), AlertRules.categories("NEBEL", "Minor"));
         assertEquals(set("frost"), AlertRules.categories("STRENGER FROST", "Moderate"));
-        assertEquals(set(), AlertRules.categories("GLÄTTE", "Minor"));
+        assertEquals(set("ice"), AlertRules.categories("GLÄTTE", "Minor"));
+        assertEquals(set("ice"), AlertRules.categories("Glatteis", "Moderate"));
+        assertEquals(set(), AlertRules.categories("STURMBÖEN", "Moderate"));
     }
 
     @Test
