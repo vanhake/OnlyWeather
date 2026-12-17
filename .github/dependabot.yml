@@ -17,3 +17,10 @@ updates:
     directory: /android
     schedule:
       interval: weekly
+    ignore:
+      # Ab Gradle 9.6 ist das Android-Gradle-Plugin 9 nötig, das Capacitor 8 noch nicht unterstützt.
+      # Beides gemeinsam anheben, sobald Capacitor so weit ist.
+      - dependency-name: gradle-wrapper
+        versions: ['>= 9.6']
+      - dependency-name: com.android.tools.build:gradle
+        versions: ['>= 9']
