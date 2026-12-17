@@ -61,6 +61,19 @@ Widget lässt sich in Breite und Höhe anpassen, je nach Breite erscheinen 3 bis
 aktualisiert sich alle 30 Minuten, ⟳ oben rechts lädt sofort neu, ein Tippen auf das Widget öffnet
 die App.
 
+### Benachrichtigungen bei Unwetter (Android)
+
+Auf Wunsch meldet sich die App, wenn der Deutsche Wetterdienst für einen der gespeicherten Orte
+eine neue amtliche Warnung herausgibt, auch wenn die App geschlossen ist:
+
+- einschalten über das Zahnrad ⚙ oben unter **Einstellungen → Benachrichtigungen**; Android fragt
+  dabei einmal nach der Erlaubnis,
+- auswählbar sind Unwetter und Gewitter, Hagel, Nebel, Frost, Glätte und extreme Hitze,
+- ebenso, für welche gespeicherten Orte benachrichtigt wird; neu hinzugefügte Orte sind
+  ausgewählt, der eigene Standort wird nie geprüft,
+- geprüft wird etwa alle 30 Minuten, für jede neue Warnung kommt genau eine Benachrichtigung mit
+  Ort, Zeitraum und Warntext. Wird eine Warnung nur verlängert, gibt es keine zweite.
+
 ### Detail-Tabs: Temperatur, Regen, Sonne
 
 Stundenwerte von heute 0 Uhr bis 48 Stunden nach jetzt. Beim Öffnen steht „Jetzt“ am linken Rand,
@@ -129,7 +142,7 @@ IP-Adresse des Geräts:
 | Open-Meteo (Vorhersage) | Koordinaten des gewählten Orts, auf ca. 1 km gerundet, und die Modulausrichtung aus dem Tab „Sonne“ |
 | Open-Meteo (Ortssuche) | der eingegebene Suchbegriff |
 | OpenStreetMap | die Kartenkacheln für den angezeigten Ausschnitt |
-| Deutscher Wetterdienst | der Kartenausschnitt für Radar, Blitze und Warnungen, beim Antippen der angetippte Punkt |
+| Deutscher Wetterdienst | der Kartenausschnitt für Radar, Blitze und Warnungen, beim Antippen der angetippte Punkt; bei eingeschalteten Benachrichtigungen im Hintergrund die Koordinaten der dafür ausgewählten gespeicherten Orte, auf ca. 1 km gerundet |
 
 Der Standort wird nur auf Knopfdruck und nur ungefähr abgefragt. Orte, Solar-Einstellungen und
 zwischengespeicherte Vorhersagen bleiben auf dem Gerät.

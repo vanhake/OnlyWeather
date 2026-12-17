@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": 2,
+      "date": "2026-12-17",
+      "changes": [
+        "In der Android-App kannst du dich jetzt bei amtlichen Warnungen vor Unwetter, Hagel, Nebel, Frost, Glätte oder Hitze für deine Orte benachrichtigen lassen. Das stellst du über das Zahnrad oben ein."
+      ]
+    },
+    {
       "id": 1,
       "date": "2026-11-23",
       "changes": [
