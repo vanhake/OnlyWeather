@@ -95,7 +95,14 @@ public class AlertPlugin extends Plugin {
         boolean allowed = systemAllows();
         boolean was = AlertStore.isEnabled(c);
         AlertStore.setEnabled(c, allowed);
-        AlertScheduler.apply(c, allowed && !was);
+        if (allowed && !AlertScheduler.apply(c, !was)) {
+            // Ohne geplante Prüfung kämen keine Benachrichtigungen: Schalter wieder aus.
+            AlertStore.setEnabled(c, false);
+            JSObject r = settings(false);
+            r.put("failed", true);
+            call.resolve(r);
+            return;
+        }
         call.resolve(settings(!allowed));
     }
 

@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": 4,
+      "date": "2026-12-17",
+      "changes": [
+        "Behoben: Unter Android 14 und neuer stürzte die App ab, sobald die Benachrichtigungen bei Unwetter eingeschaltet waren."
+      ]
+    },
+    {
       "id": 3,
       "date": "2026-12-17",
       "changes": [

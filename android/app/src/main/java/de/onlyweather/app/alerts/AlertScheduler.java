@@ -4,6 +4,7 @@ import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
 import android.content.Context;
+import android.util.Log;
 
 /** Plant die Hintergrundprüfung alle 30 Minuten, solange sie eingeschaltet ist und es Orte gibt. */
 public final class AlertScheduler {
@@ -16,8 +17,20 @@ public final class AlertScheduler {
     /**
      * Plant den Job ein oder aus, je nach Einstellung.
      * @param checkNow zusätzlich gleich einmal prüfen, z. B. nach dem Einschalten
+     * @return false, wenn das System den Job abgelehnt hat. Ein Fehler hier darf die App nicht
+     *         beenden: Capacitor gibt Ausnahmen aus Plugin-Methoden als Absturz weiter.
      */
-    static void apply(Context context, boolean checkNow) {
+    static boolean apply(Context context, boolean checkNow) {
+        try {
+            schedule(context, checkNow);
+            return true;
+        } catch (RuntimeException e) {
+            Log.e("OnlyWeather", "Hintergrundprüfung konnte nicht geplant werden", e);
+            return false;
+        }
+    }
+
+    private static void schedule(Context context, boolean checkNow) {
         JobScheduler js = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null) return;
         boolean on = AlertStore.isEnabled(context) && !AlertStore.getPlaces(context).isEmpty();

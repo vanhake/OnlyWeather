@@ -17,6 +17,8 @@ interface AlertSettings {
   categories: string[];
   /** true, wenn Android die Benachrichtigungen nicht erlaubt */
   denied?: boolean;
+  /** true, wenn Android die Hintergrundprüfung nicht einplanen ließ */
+  failed?: boolean;
 }
 
 interface AlertsPlugin {
@@ -83,6 +85,7 @@ export function syncAlertPlaces(list: Place[]): void {
 }
 
 const DENIED_HINT = 'Benachrichtigungen sind in den Android-Einstellungen für OnlyWeather ausgeschaltet.';
+const FAILED_HINT = 'Android hat die Hintergrundprüfung abgelehnt. Bitte später noch einmal versuchen.';
 
 function checkbox(label: string, value: string): { label: HTMLLabelElement; box: HTMLInputElement } {
   const el = document.createElement('label');
@@ -150,8 +153,8 @@ export function initAlertSettings(getPlaces: () => Place[]): (() => void) | null
     toggle.checked = s.enabled;
     for (const b of [...catBoxes, ...placeBoxes]) b.disabled = !s.enabled;
     for (const b of catBoxes) b.checked = s.categories.includes(b.value);
-    hint.textContent = s.denied ? DENIED_HINT : '';
-    hint.hidden = !s.denied;
+    hint.textContent = s.denied ? DENIED_HINT : s.failed ? FAILED_HINT : '';
+    hint.hidden = !hint.textContent;
     updatePlaceHint();
   };
 
