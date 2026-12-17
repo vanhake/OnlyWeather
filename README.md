@@ -71,7 +71,9 @@ Ein Widget für den Startbildschirm zeigt den Ort, der zuletzt in der App angeze
 - darunter im 2-Stunden-Takt Uhrzeit, Wettersymbol und Regenwahrscheinlichkeit,
 - und eine Temperaturkurve, auf der Höchst- und Tiefstwert farbig markiert sind.
 
-Der Hintergrund richtet sich nach dem Wetter (klar, bewölkt, Regen, Schnee, Gewitter, Nacht). Das
+Der Hintergrund ist ein gemaltes Wetterbild (Sonne mit Lichtstrahlen, Haufen- und Schichtwolken,
+Nebelschwaden, Niesel, Regen, Schnee, Gewitter mit Blitz, nachts Mond und Sterne). Es entsteht im Code
+(`WidgetBackground.java`), ohne Bilddateien, und passt sich der Widget-Größe an. Das
 Widget lässt sich in Breite und Höhe anpassen, je nach Breite erscheinen 3 bis 8 Spalten. Es
 aktualisiert sich alle 30 Minuten, ⟳ oben rechts lädt sofort neu, ein Tippen auf das Widget öffnet
 die App.

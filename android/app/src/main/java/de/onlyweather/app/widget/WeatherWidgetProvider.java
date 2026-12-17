@@ -137,6 +137,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
 
         if (data == null) {
             v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.widget_bg_cloudy);
+            v.setViewVisibility(R.id.widget_bg, View.GONE);
             v.setTextViewText(R.id.widget_temp, "–");
             v.setTextViewText(R.id.widget_condition, "");
             v.setTextViewText(R.id.widget_minmax, "");
@@ -158,6 +159,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
                 WidgetRenderer.icon(data.weatherCode, data.isDay, Math.round(30 * dp), dp));
 
         int[] size = sizeDp(context, mgr, id);
+        setBackground(context, v, data, size, dp);
         int w = Math.round((size[0] - PADDING_H_DP) * dp);
         int h = Math.round((size[1] - HEADER_DP) * dp);
         // RemoteViews-Bitmaps sind im Speicher begrenzt; notfalls kleiner zeichnen und skalieren lassen.
@@ -173,6 +175,28 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         }
         v.setViewVisibility(R.id.widget_message, View.GONE);
         return v;
+    }
+
+    /**
+     * Malt den Wetterhintergrund in Widget-Größe. Er ist weich gezeichnet, deshalb genügt bei großen
+     * Widgets eine kleinere Bitmap, die das System hochskaliert; das spart Speicher für RemoteViews.
+     */
+    private static void setBackground(Context context, RemoteViews v, WidgetWeather data, int[] sizeDp, float dp) {
+        float scale = 1f;
+        long maxPixels = 600_000;
+        long pixels = (long) Math.round(sizeDp[0] * dp) * Math.round(sizeDp[1] * dp);
+        if (pixels > maxPixels) scale = (float) Math.sqrt((double) maxPixels / pixels);
+        float px = dp * scale;
+        float radius = context.getResources().getDimension(R.dimen.widget_radius) * scale;
+        try {
+            Bitmap bg = WidgetBackground.render(data.weatherCode, data.isDay,
+                    Math.round(sizeDp[0] * px), Math.round(sizeDp[1] * px), px, radius);
+            v.setImageViewBitmap(R.id.widget_bg, bg);
+            v.setViewVisibility(R.id.widget_bg, View.VISIBLE);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            // Dann bleibt der einfache Farbverlauf stehen.
+            v.setViewVisibility(R.id.widget_bg, View.GONE);
+        }
     }
 
     /** Aktuelle Größe des Widgets in dp: Breite und Höhe je nach Ausrichtung des Geräts. */

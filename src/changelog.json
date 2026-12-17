@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": 8,
+      "date": "2026-12-17",
+      "changes": [
+        "Das Widget hat jetzt einen Hintergrund, der zum Wetter passt: Sonne mit Lichtstrahlen, Wolken, Nebelschwaden, Regen, Schneeflocken, Blitze und nachts Mond und Sterne."
+      ]
+    },
+    {
       "id": 7,
       "date": "2026-12-17",
       "changes": [
