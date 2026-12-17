@@ -96,6 +96,14 @@
         <h2 id="settings-title">Einstellungen</h2>
       </header>
       <div class="settings-body">
+        <section class="card" id="model-section" aria-labelledby="model-title">
+          <h2 id="model-title">Vorhersagemodell</h2>
+          <p class="muted small">Die Wetterdienste rechnen mit eigenen Modellen und kommen oft zu etwas anderen Ergebnissen.</p>
+          <label class="model-form">Modell
+            <select id="model-select" aria-describedby="model-note"></select>
+          </label>
+          <p id="model-note" class="muted small"></p>
+        </section>
         <section class="card" id="alerts-section" aria-labelledby="alerts-title" hidden>
           <h2 id="alerts-title">Benachrichtigungen</h2>
           <label class="alerts-switch">

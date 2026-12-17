@@ -64,19 +64,29 @@ final class WidgetWeather {
         this.hours = hours;
     }
 
-    static String url(double lat, double lon) {
+    static final String DEFAULT_MODEL = "best_match";
+
+    /**
+     * Vorhersagemodell, wie es die App in den Einstellungen gewählt hat (Open-Meteo-Kennung, z. B.
+     * "dwd_icon_seamless"). Alles, was nicht wie eine solche Kennung aussieht, wird zu "best_match".
+     */
+    static String safeModel(String model) {
+        return model != null && model.matches("[a-z0-9_]{1,40}") ? model : DEFAULT_MODEL;
+    }
+
+    static String url(double lat, double lon, String model) {
         // Zwei Nachkommastellen (~1 km) genügen und verraten nicht den genauen Standort.
         return FORECAST
                 + "?latitude=" + String.format(Locale.ROOT, "%.2f", lat)
                 + "&longitude=" + String.format(Locale.ROOT, "%.2f", lon)
-                + "&models=best_match&timezone=auto&forecast_days=3"
+                + "&models=" + safeModel(model) + "&timezone=auto&forecast_days=3"
                 + "&current=temperature_2m,weather_code,is_day"
                 + "&hourly=temperature_2m,precipitation_probability,weather_code,is_day"
                 + "&daily=temperature_2m_max,temperature_2m_min";
     }
 
-    static String fetch(double lat, double lon) throws IOException {
-        HttpURLConnection con = (HttpURLConnection) new URL(url(lat, lon)).openConnection();
+    static String fetch(double lat, double lon, String model) throws IOException {
+        HttpURLConnection con = (HttpURLConnection) new URL(url(lat, lon, model)).openConnection();
         con.setConnectTimeout(10_000);
         con.setReadTimeout(10_000);
         con.setRequestProperty("User-Agent", USER_AGENT);

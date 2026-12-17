@@ -63,7 +63,14 @@ export function renderHourlyChart(container: HTMLElement, hours: Forecast['hourl
   }
 
   el('text', { x: padX, y: 12, class: 'chart-title' }, svg).textContent = 'Temperatur °C';
-  el('text', { x: padX, y: rainTop - 8, class: 'chart-title' }, svg).textContent = 'Regenwahrscheinlichkeit %';
+  // Liefert das gewählte Modell keine Regenwahrscheinlichkeit, zeigen die Balken die Regenmenge.
+  const hasProb = hours.some((h) => h.precipitationProbability != null);
+  const maxAmount = Math.max(1, ...hours.map((h) => h.precipitation));
+  const rainShare = (h: Forecast['hourly'][number]) =>
+    hasProb ? (h.precipitationProbability ?? 0) / 100 : h.precipitation / maxAmount;
+  el('text', { x: padX, y: rainTop - 8, class: 'chart-title' }, svg).textContent = hasProb
+    ? 'Regenwahrscheinlichkeit %'
+    : `Regen mm/h (Skala bis ${maxAmount.toLocaleString('de-DE', { maximumFractionDigits: 1 })})`;
 
   // Grundlinie der Balken
   el('line', { x1: padX, x2: W - padX, y1: rainTop + rainH, y2: rainTop + rainH, class: 'chart-grid' }, svg);
@@ -71,8 +78,8 @@ export function renderHourlyChart(container: HTMLElement, hours: Forecast['hourl
   // Regenbalken, 4px abgerundet, 2px Abstand zueinander
   const barW = Math.max(2, step - 2);
   hours.forEach((h, i) => {
-    const p = h.precipitationProbability ?? 0;
-    const bh = Math.max(p > 0 ? 1 : 0, (p / 100) * rainH);
+    const p = rainShare(h);
+    const bh = Math.max(p > 0 ? 1 : 0, p * rainH);
     if (bh === 0) return;
     const x = cx(i) - barW / 2;
     const y = rainTop + rainH - bh;

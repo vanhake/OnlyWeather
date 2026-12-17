@@ -93,7 +93,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
 
         String message = null;
         try {
-            String json = WidgetWeather.fetch(place.lat, place.lon);
+            String json = WidgetWeather.fetch(place.lat, place.lon, place.model);
             WidgetWeather fresh = WidgetWeather.parse(json, System.currentTimeMillis());
             if (fresh != null) {
                 // Ort könnte in der Zwischenzeit gewechselt sein

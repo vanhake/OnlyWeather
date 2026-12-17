@@ -13,25 +13,30 @@ final class WidgetStore {
     private static final String NAME = "place.name";
     private static final String LAT = "place.lat";
     private static final String LON = "place.lon";
+    private static final String MODEL = "place.model";
     private static final String JSON = "forecast.json";
     private static final String FETCHED_AT = "forecast.fetchedAt";
-    /** Koordinaten, zu denen die gespeicherte Vorhersage gehört */
+    /** Koordinaten und Modell, zu denen die gespeicherte Vorhersage gehört */
     private static final String JSON_KEY = "forecast.key";
 
     static final class Place {
         final String name;
         final double lat;
         final double lon;
+        /** Vorhersagemodell aus den Einstellungen der App */
+        final String model;
 
-        Place(String name, double lat, double lon) {
+        Place(String name, double lat, double lon, String model) {
             this.name = name;
             this.lat = lat;
             this.lon = lon;
+            this.model = WidgetWeather.safeModel(model);
         }
 
-        /** Auf ca. 1 km gerundet, wie die Abfrage selbst. */
+        /** Auf ca. 1 km gerundet, wie die Abfrage selbst, dazu das Modell. */
         String key() {
-            return String.format(java.util.Locale.ROOT, "%.2f,%.2f", lat, lon);
+            return String.format(java.util.Locale.ROOT, "%.2f,%.2f", lat, lon)
+                    + (WidgetWeather.DEFAULT_MODEL.equals(model) ? "" : "," + model);
         }
     }
 
@@ -51,15 +56,16 @@ final class WidgetStore {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** @return true, wenn sich der Ort (Name oder Koordinaten) geändert hat */
-    static boolean setPlace(Context c, String name, double lat, double lon) {
+    /** @return true, wenn sich der Ort (Name oder Koordinaten) oder das Modell geändert hat */
+    static boolean setPlace(Context c, String name, double lat, double lon, String model) {
         Place old = getPlace(c);
-        Place next = new Place(name, lat, lon);
+        Place next = new Place(name, lat, lon, model);
         if (old != null && old.name.equals(name) && old.key().equals(next.key())) return false;
         prefs(c).edit()
                 .putString(NAME, name)
                 .putLong(LAT, Double.doubleToRawLongBits(lat))
                 .putLong(LON, Double.doubleToRawLongBits(lon))
+                .putString(MODEL, next.model)
                 .apply();
         return true;
     }
@@ -70,7 +76,8 @@ final class WidgetStore {
         if (name == null || !p.contains(LAT) || !p.contains(LON)) return null;
         return new Place(name,
                 Double.longBitsToDouble(p.getLong(LAT, 0)),
-                Double.longBitsToDouble(p.getLong(LON, 0)));
+                Double.longBitsToDouble(p.getLong(LON, 0)),
+                p.getString(MODEL, WidgetWeather.DEFAULT_MODEL));
     }
 
     /** Gespeicherte Vorhersage für diesen Ort, sonst null. */

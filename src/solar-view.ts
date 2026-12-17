@@ -28,7 +28,7 @@ export function renderSolar(container: HTMLElement, f: Forecast, s: SolarSetting
   const summary =
     stat('Sonnenaufgang', clock(today.sunrise), `Tageslänge ${duration(today.daylight)}`) +
     stat('Sonnenuntergang', clock(today.sunset), `UV-Index max. ${today.uvMax != null ? fmt1(today.uvMax) : '–'}`) +
-    stat('Sonnenstunden heute', `${fmt1(hours(today.sunshine))} h`, `von ${fmt1(hours(today.daylight))} h Tageslicht`) +
+    stat('Sonnenstunden heute', today.sunshine != null ? `${fmt1(hours(today.sunshine))} h` : '–', `von ${fmt1(hours(today.daylight))} h Tageslicht`) +
     stat(
       s.kwp ? 'Ertrag heute (Schätzung)' : 'Einstrahlung heute',
       energy(today.panelKwhM2, s),
@@ -78,7 +78,7 @@ export function renderSolar(container: HTMLElement, f: Forecast, s: SolarSetting
       (h, i) => `<div class="${cellClass(h, i, f.nowIndex)}">
         <span class="dc-time">${cellTime(h, i, f.nowIndex)}</span>
         <strong>${h.isDay || h.gti > 0 ? Math.round(h.gti) : '–'}</strong>
-        <span class="dc-cloud" title="Bewölkung">☁ ${Math.round(h.cloudCover)}%</span>
+        <span class="dc-cloud" title="Bewölkung">☁ ${h.cloudCover != null ? `${Math.round(h.cloudCover)}%` : '–'}</span>
       </div>`,
     )
     .join('');
@@ -101,7 +101,7 @@ export function renderSolar(container: HTMLElement, f: Forecast, s: SolarSetting
           <th scope="row">${day}</th>
           <td>${clock(d.sunrise)}</td>
           <td>${clock(d.sunset)}</td>
-          <td>${fmt1(hours(d.sunshine))}</td>
+          <td>${d.sunshine != null ? fmt1(hours(d.sunshine)) : '–'}</td>
           <td>${fmt1(s.kwp ? d.panelKwhM2 * s.kwp * PERFORMANCE_RATIO : d.panelKwhM2)}</td>
           <td>${d.uvMax != null ? fmt1(d.uvMax) : '–'}</td>
         </tr>`;
