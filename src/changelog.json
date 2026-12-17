@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": 3,
+      "date": "2026-12-17",
+      "changes": [
+        "Die Solaranlage stellst du jetzt in den Einstellungen ein, erreichbar über das Zahnrad oben oder „Solaranlage einstellen“ im Tab Sonne.",
+        "OnlyWeather fragt deinen Standort nicht mehr ab. Beim ersten Start suchst du einfach deinen Ort. Ein gespeicherter Eintrag „Mein Standort“ bleibt als normaler Ort erhalten."
+      ]
+    },
+    {
       "id": 2,
       "date": "2026-12-17",
       "changes": [
