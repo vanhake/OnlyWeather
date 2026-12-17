@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": 7,
+      "date": "2026-12-17",
+      "changes": [
+        "In der 7-Tage-Liste steht jetzt bei jedem Tag, wie sicher die Vorhersage ist. Dafür vergleicht OnlyWeather fünf Wettermodelle.",
+        "Im Tab Temperatur zeigt ein Band, wie weit die Modelle auseinanderliegen: Je schmaler, desto sicherer."
+      ]
+    },
+    {
       "id": 6,
       "date": "2026-12-17",
       "changes": [

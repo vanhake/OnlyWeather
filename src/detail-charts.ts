@@ -1,3 +1,4 @@
+import type { HourSpread } from './compare';
 import type { Hour } from './forecast';
 import { describeWeather } from './weathercodes';
 
@@ -123,7 +124,16 @@ export function frame(container: HTMLElement, summary: string, legend: string, n
 
 // ---- Temperatur --------------------------------------------------------------------------
 
-export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], nowIndex = 0): void {
+/**
+ * @param spread optional: Temperaturspanne mehrerer Vorhersagemodelle je Stunde (Schlüssel: Ortszeit).
+ *   Erscheint als Band hinter der Linie: schmal = Modelle einig, breit = Vorhersage unsicher.
+ */
+export function renderTemperatureDetail(
+  container: HTMLElement,
+  hours: Hour[],
+  nowIndex = 0,
+  spread?: Map<string, HourSpread>,
+): void {
   if (hours.length < 2) {
     container.innerHTML = '<p class="muted">Keine Stundenwerte verfügbar.</p>';
     return;
@@ -137,6 +147,9 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
   const hasFeels = known(feels).length > 0;
   const iMax = temps.indexOf(Math.max(...temps));
   const iMin = temps.indexOf(Math.min(...temps));
+  const band = hours.map((h) => spread?.get(h.time) ?? null);
+  const bandAhead = band.slice(nowIndex).filter((b): b is HourSpread => b != null);
+  const hasBand = bandAhead.length > 0;
   // Kennzahlen blicken nach vorn (ab jetzt); das Diagramm zeigt zusätzlich den bisherigen Tag.
   const ahead = temps.slice(nowIndex);
   const feelsAhead = known(feels.slice(nowIndex));
@@ -152,9 +165,20 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
           `${Math.round(Math.min(...feelsAhead))}° bis ${Math.round(Math.max(...feelsAhead))}°`,
           `nächste ${ahead.length} h`,
         )
+      : '') +
+    (hasBand
+      ? stat(
+          'Modelle',
+          `bis ${fmt1(Math.max(...bandAhead.map((b) => b.max - b.min)))}°`,
+          'liegen auseinander',
+        )
       : '');
   const legend = `<span class="dc-key"><i class="dc-swatch dc-swatch-temp"></i>Temperatur</span>${
     hasFeels ? '\n    <span class="dc-key"><i class="dc-swatch dc-swatch-feels"></i>Gefühlt</span>' : ''
+  }${
+    hasBand
+      ? '\n    <span class="dc-key" title="Spanne von fünf Vorhersagemodellen: schmal = sicher, breit = unsicher"><i class="dc-swatch dc-swatch-band"></i>Modellspanne</span>'
+      : ''
   }`;
   const { scroller, inner, strip } = frame(container, summary, legend, n, nowIndex);
 
@@ -162,8 +186,9 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
   const top = 24;
   const plotH = 120;
   const H = top + plotH + 10;
-  let lo = Math.min(...temps, ...known(feels));
-  let hi = Math.max(...temps, ...known(feels));
+  const bandKnown = band.filter((b): b is HourSpread => b != null);
+  let lo = Math.min(...temps, ...known(feels), ...bandKnown.map((b) => b.min));
+  let hi = Math.max(...temps, ...known(feels), ...bandKnown.map((b) => b.max));
   if (hi - lo < 6) {
     const mid = (hi + lo) / 2;
     lo = mid - 3;
@@ -186,6 +211,18 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
     el('text', { x: 4, y: y(0) - 3, class: 'dc-axis' }, svg).textContent = '0°';
   }
   dayMarkers(svg, hours, top, top + plotH);
+  // Modellspanne als Fläche hinter den Linien; Stunden ohne Vergleich unterbrechen das Band
+  let run: { i: number; b: HourSpread }[] = [];
+  const drawBand = () => {
+    if (run.length > 1) {
+      const upper = run.map(({ i, b }) => `${cx(i).toFixed(1)},${y(b.max).toFixed(1)}`);
+      const lower = run.map(({ i, b }) => `${cx(i).toFixed(1)},${y(b.min).toFixed(1)}`).reverse();
+      el('polygon', { points: [...upper, ...lower].join(' '), class: 'dc-band' }, svg);
+    }
+    run = [];
+  };
+  band.forEach((b, i) => (b ? run.push({ i, b }) : drawBand()));
+  drawBand();
   const line = (vals: number[]) => vals.map((v, i) => `${cx(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   // Gefühlte Temperatur als Linienstücke, damit Lücken ohne Wert nicht überbrückt werden
   let piece: string[] = [];

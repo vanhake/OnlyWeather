@@ -1,5 +1,6 @@
 import './style.css';
 import { renderHourlyChart } from './chart';
+import { describeDay, loadComparison, type Comparison } from './compare';
 import { renderRainDetail, renderTemperatureDetail, scrollToNow } from './detail-charts';
 import { loadForecast, NO_MODEL_DATA, type Forecast } from './forecast';
 import { defaultPlace, searchPlaces, type Place } from './location';
@@ -26,6 +27,12 @@ let place: Place = places.current ?? defaultPlace;
 let weatherMap: WeatherMap | null = null;
 let loadToken = 0;
 let lastForecast: Forecast | null = null;
+/** Modellvergleich für den Ort mit diesem Schlüssel (lat,lon); kommt nach der Vorhersage */
+let comparison: { key: string; data: Comparison } | null = null;
+const placeKey = () => `${place.lat.toFixed(2)},${place.lon.toFixed(2)}`;
+const currentComparison = () => (comparison?.key === placeKey() ? comparison.data : null);
+
+const CONFIDENCE_CLASS = { sicher: 'conf-sure', 'eher sicher': 'conf-likely', unsicher: 'conf-unsure' } as const;
 
 const round = (n: number) => Math.round(n);
 const fmt1 = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -71,9 +78,15 @@ function renderDaily(f: Forecast): void {
       const sun = f.solar[i];
       const w = describeWeather(d.weatherCode);
       const prob = d.precipitationProbability ?? null;
+      const agreement = currentComparison()?.days.get(d.date);
+      const detail = agreement ? describeDay(agreement) : '';
       return `<li class="day">
         <span class="day-name"><strong>${d.date === today ? 'Heute' : weekdayFmt.format(date)}</strong>
-          <small class="muted">${dayFmt.format(date)}</small></span>
+          <small class="muted">${dayFmt.format(date)}</small>${
+            agreement
+              ? `<small class="day-conf ${CONFIDENCE_CLASS[agreement.confidence]}" title="${detail}">${agreement.confidence}<span class="sr-only">: ${detail}</span></small>`
+              : ''
+          }</span>
         <span class="day-icon" role="img" aria-label="${w.text}" title="${w.text}">${w.icon}</span>
         <span class="day-temp"><span class="tmin">${round(d.tempMin)}°</span><span class="tmax">${round(d.tempMax)}°</span>${
           sun?.sunshine != null ? `<span class="day-sun" title="Sonnenstunden">☀ ${fmt1(sun.sunshine / 3600)} h</span>` : ''
@@ -104,9 +117,11 @@ async function showForecast(): Promise<void> {
     lastForecast = f;
     renderCurrent(f);
     renderDaily(f);
-    renderTemperatureDetail($('#panel-temp'), f.hourlyDetail, f.nowIndex);
+    renderTemperatureDetail($('#panel-temp'), f.hourlyDetail, f.nowIndex, currentComparison()?.hours);
     renderRainDetail($('#panel-rain'), f.hourlyDetail, f.nowIndex);
     renderSolar($('#solar-content'), f, solar);
+    // Modellvergleich erst danach im Hintergrund, damit die Vorhersage nicht darauf wartet
+    void showComparison(token, f);
   } catch (e) {
     if (token !== loadToken) return;
     const msg = (e as Error).message;
@@ -122,6 +137,24 @@ async function showForecast(): Promise<void> {
       $(id).innerHTML = '<p class="error">Stundenvorhersage nicht verfügbar.</p>';
     }
   }
+}
+
+/**
+ * Lädt den Modellvergleich und ergänzt die 7-Tage-Liste und das Band im Tab „Temperatur“.
+ * Schlägt die Abfrage fehl, bleibt alles wie es ist – der Vergleich ist nur eine Zugabe.
+ */
+async function showComparison(token: number, f: Forecast): Promise<void> {
+  const key = placeKey();
+  let data: Comparison;
+  try {
+    data = await loadComparison(place.lat, place.lon);
+  } catch {
+    return;
+  }
+  if (token !== loadToken || key !== placeKey()) return;
+  comparison = { key, data };
+  renderDaily(f);
+  renderTemperatureDetail($('#panel-temp'), f.hourlyDetail, f.nowIndex, data.hours);
 }
 
 /** Zeigt den aktuell gewählten Ort an; ohne gespeicherte Orte den Standardort. */
