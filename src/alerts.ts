@@ -55,6 +55,12 @@ export function saveDeselected(keys: Set<string>): void {
   }
 }
 
+/** Behält nur Abwahlen von Orten, die noch in der Liste stehen. */
+export function pruneDeselected(list: Place[], deselected: Set<string>): Set<string> {
+  const present = new Set(list.map(placeKey));
+  return new Set([...deselected].filter((k) => present.has(k)));
+}
+
 /** Gespeicherte Orte, für die benachrichtigt werden kann: nie der GPS-Standort. */
 const savedPlaces = (list: Place[]) => list.filter((p) => !p.gps);
 
@@ -74,7 +80,10 @@ export function placesPayload(list: Place[], deselected: Set<string>): { name: s
 /** Teilt der Android-App die ausgewählten Orte mit. Im Browser passiert nichts. */
 export function syncAlertPlaces(list: Place[]): void {
   if (!alertsAvailable()) return;
-  Alerts.setPlaces({ places: placesPayload(list, loadDeselected()) }).catch(() => {
+  const deselected = loadDeselected();
+  const pruned = pruneDeselected(list, deselected);
+  if (pruned.size !== deselected.size) saveDeselected(pruned);
+  Alerts.setPlaces({ places: placesPayload(list, pruned) }).catch(() => {
     // Benachrichtigungen sind optional; ein Fehler darf die App nicht stören.
   });
 }

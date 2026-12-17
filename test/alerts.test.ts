@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ALERT_CATEGORIES, loadDeselected, placeKey, placesPayload, saveDeselected } from '../src/alerts';
+import { ALERT_CATEGORIES, loadDeselected, placeKey, placesPayload, pruneDeselected, saveDeselected } from '../src/alerts';
 
 const koeln = { name: 'Köln', lat: 50.94, lon: 6.96 };
 const berlin = { name: 'Berlin', lat: 52.52, lon: 13.405, detail: 'Deutschland' };
@@ -55,5 +55,10 @@ describe('Unwetter-Benachrichtigungen', () => {
   it('übersteht kaputte gespeicherte Daten', () => {
     localStorage.setItem('onlyweather.alertPlacesOff', '{kaputt');
     expect(loadDeselected().size).toBe(0);
+  });
+
+  it('vergisst die Abwahl entfernter Orte, damit sie beim erneuten Hinzufügen ausgewählt sind', () => {
+    const kept = pruneDeselected([koeln], new Set([placeKey(koeln), placeKey(berlin)]));
+    expect([...kept]).toEqual([placeKey(koeln)]);
   });
 });
