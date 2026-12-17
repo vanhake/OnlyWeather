@@ -61,16 +61,10 @@ export function pruneDeselected(list: Place[], deselected: Set<string>): Set<str
   return new Set([...deselected].filter((k) => present.has(k)));
 }
 
-/** Gespeicherte Orte, für die benachrichtigt werden kann: nie der GPS-Standort. */
-const savedPlaces = (list: Place[]) => list.filter((p) => !p.gps);
-
-/**
- * Orte für die Hintergrundprüfung: nur ausgewählte gespeicherte Orte, nie der GPS-Standort, ohne
- * doppelte Einträge, nur Name und Koordinaten.
- */
+/** Orte für die Hintergrundprüfung: nur ausgewählte Orte, ohne doppelte Einträge, nur Name und Koordinaten. */
 export function placesPayload(list: Place[], deselected: Set<string>): { name: string; lat: number; lon: number }[] {
   const out: Place[] = [];
-  for (const p of savedPlaces(list)) {
+  for (const p of list) {
     if (deselected.has(placeKey(p)) || out.some((q) => samePlace(p, q))) continue;
     out.push(p);
   }
@@ -123,7 +117,7 @@ export function initAlertSettings(getPlaces: () => Place[]): (() => void) | null
   });
 
   const updatePlaceHint = () => {
-    const saved = savedPlaces(getPlaces());
+    const saved = getPlaces();
     if (!saved.length) placeHint.textContent = 'Noch keine Orte gespeichert. Füge über + einen Ort hinzu.';
     else if (enabled && !placeBoxes.some((b) => b.checked))
       placeHint.textContent = 'Kein Ort ausgewählt, es kommen keine Benachrichtigungen.';
@@ -133,7 +127,7 @@ export function initAlertSettings(getPlaces: () => Place[]): (() => void) | null
 
   const renderPlaces = () => {
     const deselected = loadDeselected();
-    placeBoxes = savedPlaces(getPlaces()).map((p) => {
+    placeBoxes = getPlaces().map((p) => {
       const { label, box } = checkbox(p.name, placeKey(p));
       box.checked = !deselected.has(box.value);
       box.disabled = !enabled;

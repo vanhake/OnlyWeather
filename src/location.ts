@@ -6,39 +6,9 @@ export interface Place {
   detail?: string;
   lat: number;
   lon: number;
-  /** Eintrag für den per Geolocation ermittelten Standort */
-  gps?: boolean;
 }
 
 export const defaultPlace: Place = { ...DEFAULT_PLACE, detail: 'Standard' };
-
-export function locateBrowser(): Promise<Place> {
-  return new Promise((resolve, reject) => {
-    if (!('geolocation' in navigator)) {
-      reject(new Error('Dieser Browser unterstützt keine Standortbestimmung.'));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          name: 'Mein Standort',
-          gps: true,
-          detail: `${pos.coords.latitude.toFixed(2)}°, ${pos.coords.longitude.toFixed(2)}°`,
-          lat: pos.coords.latitude,
-          lon: pos.coords.longitude,
-        }),
-      (err) =>
-        reject(
-          new Error(
-            err.code === err.PERMISSION_DENIED
-              ? 'Standortfreigabe wurde abgelehnt. Bitte Ort suchen.'
-              : 'Standort konnte nicht ermittelt werden. Bitte Ort suchen.',
-          ),
-        ),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
-    );
-  });
-}
 
 interface GeocodingResponse {
   results?: {

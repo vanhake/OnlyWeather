@@ -3,7 +3,6 @@ import { ALERT_CATEGORIES, loadDeselected, placeKey, placesPayload, pruneDeselec
 
 const koeln = { name: 'Köln', lat: 50.94, lon: 6.96 };
 const berlin = { name: 'Berlin', lat: 52.52, lon: 13.405, detail: 'Deutschland' };
-const gps = { name: 'Mein Standort', lat: 48.137, lon: 11.575, gps: true, detail: '48.14°, 11.58°' };
 
 describe('Unwetter-Benachrichtigungen', () => {
   beforeEach(() => localStorage.clear());
@@ -26,10 +25,6 @@ describe('Unwetter-Benachrichtigungen', () => {
       { name: 'Köln', lat: 50.94, lon: 6.96 },
       { name: 'Berlin', lat: 52.52, lon: 13.405 },
     ]);
-  });
-
-  it('lässt den GPS-Standort immer weg', () => {
-    expect(placesPayload([gps, koeln], new Set())).toEqual([{ name: 'Köln', lat: 50.94, lon: 6.96 }]);
   });
 
   it('lässt abgewählte Orte weg', () => {

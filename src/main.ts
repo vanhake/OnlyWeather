@@ -2,7 +2,7 @@ import './style.css';
 import { renderHourlyChart } from './chart';
 import { renderRainDetail, renderTemperatureDetail, scrollToNow } from './detail-charts';
 import { loadForecast, type Forecast } from './forecast';
-import { defaultPlace, locateBrowser, searchPlaces, type Place } from './location';
+import { defaultPlace, searchPlaces, type Place } from './location';
 import { WeatherMap } from './map';
 import { PlaceList } from './places';
 import { DIRECTIONS, loadSolar, normalizeSolar, saveSolar } from './solar-settings';
@@ -158,9 +158,8 @@ function renderDots(): void {
       dot.className = 'dot';
       dot.setAttribute('role', 'tab');
       dot.setAttribute('aria-selected', String(i === places.index));
-      dot.setAttribute('aria-label', p.gps ? `${p.name} (GPS)` : p.name);
+      dot.setAttribute('aria-label', p.name);
       dot.title = p.name;
-      if (p.gps) dot.classList.add('dot-gps');
       dot.addEventListener('click', () => switchTo(i));
       return dot;
     }),
@@ -267,7 +266,7 @@ function setupSwipe(): void {
   });
 }
 
-function setupSearch(): void {
+function setupSearch(): () => void {
   const input = $<HTMLInputElement>('#search');
   const list = $<HTMLUListElement>('#search-results');
   let timer: number | undefined;
@@ -346,24 +345,7 @@ function setupSearch(): void {
     if (!(e.target as Element).closest('.topbar')) closePanel();
   });
 
-  $('#locate').addEventListener('click', () => void useGeolocation(true));
-}
-
-async function useGeolocation(userInitiated: boolean): Promise<void> {
-  const btn = $<HTMLButtonElement>('#locate');
-  btn.disabled = true;
-  try {
-    places.setGps(await locateBrowser());
-    showPlace();
-  } catch (e) {
-    if (userInitiated) {
-      const err = $('#forecast-error');
-      err.textContent = (e as Error).message;
-      err.hidden = false;
-    }
-  } finally {
-    btn.disabled = false;
-  }
+  return openPanel;
 }
 
 const TAB_KEY = 'onlyweather.tab';
@@ -470,11 +452,12 @@ function init(): void {
   // Vor allem anderen: erkennt bisherige Nutzer an dem, was die App schon gespeichert hat.
   const whatsNew = pendingWhatsNew();
   setupSolarForm();
-  setupSearch();
+  const openSearch = setupSearch();
   setupLegend();
   setupSwipe();
   const refreshAlerts = initAlertSettings(() => places.places);
-  if (refreshAlerts) setupSettingsPage(refreshAlerts);
+  const openSettings = setupSettingsPage(() => refreshAlerts?.());
+  $('#solar-open-settings').addEventListener('click', () => openSettings('#solar-section'));
   const firstVisit = places.length === 0;
   try {
     weatherMap = new WeatherMap($('#map'), place.lat, place.lon);
@@ -486,8 +469,9 @@ function init(): void {
   }
   setupTabs();
   showPlace();
-  // Erster Besuch ohne gespeicherten Ort: Standort anfragen, sonst bleibt Berlin (ungespeichert).
-  if (firstVisit) void useGeolocation(false);
+  // Erster Besuch ohne gespeicherten Ort: gleich die Ortssuche öffnen; bis dahin zeigt die App Berlin
+  // (ungespeichert).
+  if (firstVisit) openSearch();
   // Vorhersage regelmäßig auffrischen (Cache sorgt für max. eine Abfrage pro 10 Minuten).
   window.setInterval(() => void showForecast(), 10 * 60 * 1000);
   let resizeTimer: number | undefined;
