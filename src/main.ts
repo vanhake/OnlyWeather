@@ -1,10 +1,11 @@
 import './style.css';
 import { renderHourlyChart } from './chart';
 import { renderRainDetail, renderTemperatureDetail, scrollToNow } from './detail-charts';
-import { loadForecast, type Forecast } from './forecast';
+import { loadForecast, NO_MODEL_DATA, type Forecast } from './forecast';
 import { defaultPlace, searchPlaces, type Place } from './location';
 import { WeatherMap } from './map';
 import { PlaceList } from './places';
+import { FORECAST_MODELS, isModel, loadModel, modelInfo, saveModel } from './model-settings';
 import { DIRECTIONS, loadSolar, normalizeSolar, saveSolar } from './solar-settings';
 import { renderSolar } from './solar-view';
 import { compass, describeWeather } from './weathercodes';
@@ -20,6 +21,7 @@ const dayFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digi
 
 const places = new PlaceList();
 let solar = loadSolar();
+let model = loadModel();
 let place: Place = places.current ?? defaultPlace;
 let weatherMap: WeatherMap | null = null;
 let loadToken = 0;
@@ -40,19 +42,25 @@ function renderCurrent(f: Forecast): void {
       </div>
     </div>
     <dl class="facts">
-      <div><dt>Gefühlt</dt><dd>${round(c.apparentTemperature)}°</dd></div>
+      <div><dt>Gefühlt</dt><dd>${c.apparentTemperature != null ? `${round(c.apparentTemperature)}°` : '–'}</dd></div>
       <div><dt>Wind</dt><dd>${round(c.windSpeed)} km/h ${compass(c.windDirection)}</dd></div>
-      <div><dt>Böen</dt><dd>${round(c.windGusts)} km/h</dd></div>
+      <div><dt>Böen</dt><dd>${c.windGusts != null ? `${round(c.windGusts)} km/h` : '–'}</dd></div>
       <div><dt>Niederschlag</dt><dd>${fmt1(c.precipitation)} mm</dd></div>
       ${
         f.solar[0]
           ? `<div><dt>Sonne</dt><dd>↑ ${f.solar[0].sunrise.slice(11, 16)} ↓ ${f.solar[0].sunset.slice(11, 16)}</dd></div>
-      <div><dt>Sonnenstunden</dt><dd>${fmt1(f.solar[0].sunshine / 3600)} h</dd></div>`
+      <div><dt>Sonnenstunden</dt><dd>${f.solar[0].sunshine != null ? `${fmt1(f.solar[0].sunshine / 3600)} h` : '–'}</dd></div>`
           : ''
       }
     </dl>
-    <p class="muted small">Stand ${c.time.slice(11, 16)} Uhr Ortszeit · Modell: Open-Meteo best_match (DWD ICON für Deutschland)</p>`;
+    <p class="muted small">Stand ${c.time.slice(11, 16)} Uhr Ortszeit · Modell: ${modelLabel()}</p>`;
   renderHourlyChart($('#hourly'), f.hourly, f.nowIndex);
+}
+
+/** Name des aktiven Modells für die Zeile unter dem aktuellen Wetter */
+function modelLabel(): string {
+  const m = modelInfo(model);
+  return m.id === 'best_match' ? 'automatisch (in Deutschland DWD ICON)' : escapeHtml(m.label);
 }
 
 function renderDaily(f: Forecast): void {
@@ -68,13 +76,22 @@ function renderDaily(f: Forecast): void {
           <small class="muted">${dayFmt.format(date)}</small></span>
         <span class="day-icon" role="img" aria-label="${w.text}" title="${w.text}">${w.icon}</span>
         <span class="day-temp"><span class="tmin">${round(d.tempMin)}°</span><span class="tmax">${round(d.tempMax)}°</span>${
-          sun ? `<span class="day-sun" title="Sonnenstunden">☀ ${fmt1(sun.sunshine / 3600)} h</span>` : ''
+          sun?.sunshine != null ? `<span class="day-sun" title="Sonnenstunden">☀ ${fmt1(sun.sunshine / 3600)} h</span>` : ''
         }</span>
         <span class="day-rain">💧 ${fmt1(d.precipitationSum)} mm${prob !== null ? ` · ${prob} %` : ''}</span>
         <span class="day-wind">💨 ${round(d.windSpeedMax)} km/h ${compass(d.windDirection)}</span>
       </li>`;
     })
     .join('');
+  // Manche Modelle rechnen weniger als 7 Tage voraus (z. B. Météo-France etwa 4 Tage).
+  const n = f.daily.length;
+  $('#daily-title').textContent = n === 1 ? '1 Tag' : `${Math.min(n, 7)} Tage`;
+  if (n > 0 && n < 7) {
+    $('#daily').insertAdjacentHTML(
+      'beforeend',
+      `<li class="muted small day-note">${escapeHtml(modelInfo(model).label)} rechnet nur ${n === 1 ? 'einen Tag' : `${n} Tage`} voraus.</li>`,
+    );
+  }
 }
 
 async function showForecast(): Promise<void> {
@@ -82,7 +99,7 @@ async function showForecast(): Promise<void> {
   const err = $('#forecast-error');
   err.hidden = true;
   try {
-    const f = await loadForecast(place.lat, place.lon, solar);
+    const f = await loadForecast(place.lat, place.lon, solar, model);
     if (token !== loadToken) return;
     lastForecast = f;
     renderCurrent(f);
@@ -92,7 +109,11 @@ async function showForecast(): Promise<void> {
     renderSolar($('#solar-content'), f, solar);
   } catch (e) {
     if (token !== loadToken) return;
-    err.textContent = `Vorhersage nicht verfügbar: ${(e as Error).message} Bitte später erneut versuchen.`;
+    const msg = (e as Error).message;
+    err.textContent =
+      msg === NO_MODEL_DATA
+        ? `${msg} Bitte in den Einstellungen ein anderes Modell wählen.`
+        : `Vorhersage nicht verfügbar: ${msg} Bitte später erneut versuchen.`;
     err.hidden = false;
     $('#current-body').innerHTML = '';
     $('#hourly').replaceChildren();
@@ -106,7 +127,7 @@ async function showForecast(): Promise<void> {
 /** Zeigt den aktuell gewählten Ort an; ohne gespeicherte Orte den Standardort. */
 function showPlace(direction = 0): void {
   place = places.current ?? defaultPlace;
-  syncWidgetPlace(place);
+  syncWidgetPlace(place, model);
   syncAlertPlaces(places.places);
   renderPlaceTrack();
   $('#topbar-place').textContent = place.name;
@@ -437,6 +458,26 @@ function setupLegend(): void {
   });
 }
 
+/** Auswahl des Vorhersagemodells in den Einstellungen; ein Wechsel lädt die Vorhersage sofort neu. */
+function setupModelForm(): void {
+  const select = $<HTMLSelectElement>('#model-select');
+  const note = $('#model-note');
+  for (const m of FORECAST_MODELS) select.add(new Option(m.label, m.id));
+  const fill = () => {
+    select.value = model;
+    note.textContent = modelInfo(model).note;
+  };
+  fill();
+  select.addEventListener('change', () => {
+    if (!isModel(select.value) || select.value === model) return;
+    model = select.value;
+    saveModel(model);
+    fill();
+    syncWidgetPlace(place, model);
+    void showForecast();
+  });
+}
+
 function setupSolarForm(): void {
   const dir = $<HTMLSelectElement>('#solar-dir');
   const bearing = $<HTMLInputElement>('#solar-bearing');
@@ -486,6 +527,7 @@ function setupSolarForm(): void {
 function init(): void {
   // Vor allem anderen: erkennt bisherige Nutzer an dem, was die App schon gespeichert hat.
   const whatsNew = pendingWhatsNew();
+  setupModelForm();
   setupSolarForm();
   const openSearch = setupSearch();
   setupLegend();

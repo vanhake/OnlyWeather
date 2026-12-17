@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": 6,
+      "date": "2026-12-17",
+      "changes": [
+        "In den Einstellungen kannst du jetzt das Vorhersagemodell wählen, zum Beispiel DWD ICON, ECMWF oder Météo-France. Das Widget nutzt dasselbe Modell."
+      ]
+    },
+    {
       "id": 5,
       "date": "2026-12-17",
       "changes": [

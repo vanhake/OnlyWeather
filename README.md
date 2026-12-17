@@ -52,7 +52,11 @@ Android-App die Benachrichtigungen bei Unwetter.
 - 7-Tage-Liste mit Tiefst- und Höchstwert, Sonnenstunden, Niederschlag und Wind. Das Tagessymbol
   richtet sich nach dem Anteil der Sonnenstunden, sodass eine einzelne bewölkte Stunde nicht den
   ganzen Tag „bedeckt“ aussehen lässt.
-- Grundlage sind die Modelle des Deutschen Wetterdienstes (ICON), geliefert über Open-Meteo.
+- Die Daten liefert Open-Meteo. Standard ist „Automatisch“: Open-Meteo wählt je Ort das passende
+  Modell, in Deutschland DWD ICON. In den Einstellungen lässt sich ein festes Modell wählen (DWD ICON,
+  ECMWF IFS, Météo-France, UK Met Office, KNMI, DMI, MET Norway, NOAA GFS). Das Widget nutzt dasselbe
+  Modell. Rechnet ein Modell weniger als 7 Tage voraus, zeigt die Liste nur diese Tage; Werte, die ein
+  Modell nicht liefert, erscheinen als „–“.
 
 ### Widget (Android)
 

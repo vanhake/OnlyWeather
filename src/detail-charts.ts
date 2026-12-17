@@ -132,32 +132,38 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
   const first = hours[0];
   const temps = hours.map((h) => h.temperature);
   const feels = hours.map((h) => h.apparentTemperature);
+  // Nicht jedes Modell liefert die gefühlte Temperatur
+  const known = (vals: (number | null)[]) => vals.filter((v): v is number => v != null);
+  const hasFeels = known(feels).length > 0;
   const iMax = temps.indexOf(Math.max(...temps));
   const iMin = temps.indexOf(Math.min(...temps));
   // Kennzahlen blicken nach vorn (ab jetzt); das Diagramm zeigt zusätzlich den bisherigen Tag.
   const ahead = temps.slice(nowIndex);
-  const feelsAhead = feels.slice(nowIndex);
+  const feelsAhead = known(feels.slice(nowIndex));
   const jMax = nowIndex + ahead.indexOf(Math.max(...ahead));
   const jMin = nowIndex + ahead.indexOf(Math.min(...ahead));
 
   const summary =
     stat('Höchstwert', `${Math.round(temps[jMax])}°`, when(hours[jMax], first)) +
     stat('Tiefstwert', `${Math.round(temps[jMin])}°`, when(hours[jMin], first)) +
-    stat(
-      'Gefühlt',
-      `${Math.round(Math.min(...feelsAhead))}° bis ${Math.round(Math.max(...feelsAhead))}°`,
-      `nächste ${ahead.length} h`,
-    );
-  const legend = `<span class="dc-key"><i class="dc-swatch dc-swatch-temp"></i>Temperatur</span>
-    <span class="dc-key"><i class="dc-swatch dc-swatch-feels"></i>Gefühlt</span>`;
+    (feelsAhead.length
+      ? stat(
+          'Gefühlt',
+          `${Math.round(Math.min(...feelsAhead))}° bis ${Math.round(Math.max(...feelsAhead))}°`,
+          `nächste ${ahead.length} h`,
+        )
+      : '');
+  const legend = `<span class="dc-key"><i class="dc-swatch dc-swatch-temp"></i>Temperatur</span>${
+    hasFeels ? '\n    <span class="dc-key"><i class="dc-swatch dc-swatch-feels"></i>Gefühlt</span>' : ''
+  }`;
   const { scroller, inner, strip } = frame(container, summary, legend, n, nowIndex);
 
   const W = n * COL;
   const top = 24;
   const plotH = 120;
   const H = top + plotH + 10;
-  let lo = Math.min(...temps, ...feels);
-  let hi = Math.max(...temps, ...feels);
+  let lo = Math.min(...temps, ...known(feels));
+  let hi = Math.max(...temps, ...known(feels));
   if (hi - lo < 6) {
     const mid = (hi + lo) / 2;
     lo = mid - 3;
@@ -181,7 +187,14 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
   }
   dayMarkers(svg, hours, top, top + plotH);
   const line = (vals: number[]) => vals.map((v, i) => `${cx(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  el('polyline', { points: line(feels), class: 'dc-line-feels' }, svg);
+  // Gefühlte Temperatur als Linienstücke, damit Lücken ohne Wert nicht überbrückt werden
+  let piece: string[] = [];
+  const flush = () => {
+    if (piece.length > 1) el('polyline', { points: piece.join(' '), class: 'dc-line-feels' }, svg);
+    piece = [];
+  };
+  feels.forEach((v, i) => (v == null ? flush() : piece.push(`${cx(i).toFixed(1)},${y(v).toFixed(1)}`)));
+  flush();
   el('polyline', { points: line(temps), class: 'dc-line-temp' }, svg);
   for (const [i, dy] of [
     [iMax, -9],
@@ -199,7 +212,7 @@ export function renderTemperatureDetail(container: HTMLElement, hours: Hour[], n
         <span class="dc-time">${cellTime(h, i, nowIndex)}</span>
         <span class="dc-icon" title="${w.text}" role="img" aria-label="${w.text}">${w.icon}</span>
         <strong>${Math.round(h.temperature)}°</strong>
-        <span class="dc-feels">${Math.round(h.apparentTemperature)}°</span>
+        <span class="dc-feels">${h.apparentTemperature != null ? `${Math.round(h.apparentTemperature)}°` : '–'}</span>
       </div>`;
     })
     .join('');
@@ -222,6 +235,7 @@ export function renderRainDetail(container: HTMLElement, hours: Hour[], nowIndex
   // Kennzahlen blicken nach vorn (ab jetzt); das Diagramm zeigt zusätzlich den bisherigen Tag.
   const ahead = hours.slice(nowIndex);
   const aheadProbs = probs.slice(nowIndex);
+  const hasProb = hours.some((h) => h.precipitationProbability != null);
   const iMaxProb = nowIndex + aheadProbs.indexOf(Math.max(...aheadProbs));
   const wetIdx = ahead.findIndex((h) => (h.precipitationProbability ?? 0) >= 50 || h.precipitation >= 0.2);
   const dryIdx = wetIdx === 0 ? ahead.findIndex((h) => (h.precipitationProbability ?? 0) < 30 && h.precipitation < 0.1) : -1;
@@ -245,7 +259,9 @@ export function renderRainDetail(container: HTMLElement, hours: Hour[], nowIndex
       `${fmt1(sum(nowIndex, nowIndex + 24))} mm`,
       ahead.length > 24 ? `danach ${fmt1(sum(nowIndex + 24, n))} mm` : '',
     ) +
-    stat('Maximum', `${probs[iMaxProb]} %`, when(hours[iMaxProb], first));
+    (hasProb
+      ? stat('Maximum', `${probs[iMaxProb]} %`, when(hours[iMaxProb], first))
+      : stat('Maximum', '–', 'Wahrscheinlichkeit liefert dieses Modell nicht'));
   const { scroller, inner, strip } = frame(container, summary, '', n, nowIndex);
 
   const W = n * COL;
@@ -266,7 +282,9 @@ export function renderRainDetail(container: HTMLElement, hours: Hour[], nowIndex
     'aria-label': `Regenwahrscheinlichkeit und Regenmenge ab heute 0 Uhr, ${n - nowIndex} Stunden ab jetzt`,
   });
   pastMarker(svg, nowIndex, probTop, amtTop + amtH);
-  el('text', { x: 4, y: 12, class: 'dc-title' }, svg).textContent = 'Wahrscheinlichkeit %';
+  el('text', { x: 4, y: 12, class: 'dc-title' }, svg).textContent = hasProb
+    ? 'Wahrscheinlichkeit %'
+    : 'Wahrscheinlichkeit: liefert dieses Modell nicht';
   el('text', { x: 4, y: amtTop - 10, class: 'dc-title' }, svg).textContent = `Menge mm/h (Skala bis ${fmt1(maxAmt)})`;
   for (const p of [50, 100]) {
     const gy = probTop + probH - (p / 100) * probH;
