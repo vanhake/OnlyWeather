@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": 9,
+      "date": "2026-12-21",
+      "changes": [
+        "Die Diagramme in den Tabs Temperatur, Regen und Sonne haben jetzt eine Skala am linken Rand, die beim seitlichen Wischen stehen bleibt.",
+        "Tippen und halten auf einem Balken oder einer Stunde zeigt die genauen Werte dieser Stunde an. Mit gehaltenem Finger lässt sich zu anderen Stunden wischen.",
+        "Im Tab Temperatur sind Höchst- und Tiefstwert der kommenden Stunden jetzt immer im Diagramm beschriftet."
+      ]
+    },
+    {
       "id": 8,
       "date": "2026-12-17",
       "changes": [

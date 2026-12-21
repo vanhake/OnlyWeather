@@ -558,6 +558,50 @@ body.settings-open { overflow: hidden; }
   padding: 0 14px 6px;
 }
 .dc-scroll:focus-visible { outline: 2px solid var(--accent); }
+.dc-scroll {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.dc-plot { position: relative; }
+.dc-inner { position: relative; }
+/* Feststehende y-Achse über dem scrollbaren Diagramm */
+.dc-yaxis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.dc-yaxis text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.dc-yaxis .dc-axis { fill: var(--text-2); }
+/* Werte-Blase bei Tippen und Halten */
+.dc-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dc-tip[hidden] { display: none; }
+.dc-tip strong { font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
+.dc-tip-feels { color: var(--feels); }
+.dc-tip-muted { color: var(--text-2); }
 .dc-svg { display: block; }
 .dc-hover { fill: var(--hover); }
 .dc-title { font-size: 12px; fill: var(--text-2); }
