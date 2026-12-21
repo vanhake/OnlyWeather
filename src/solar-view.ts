@@ -1,4 +1,19 @@
-import { attachHover, barPath, cellClass, cellTime, COL, cx, dayMarkers, el, frame, pastMarker, stat } from './detail-charts';
+import {
+  attachHover,
+  barPath,
+  cellClass,
+  cellTime,
+  COL,
+  cx,
+  dayMarkers,
+  el,
+  frame,
+  niceTicks,
+  pastMarker,
+  stat,
+  when,
+  yAxis,
+} from './detail-charts';
 import type { Forecast } from './forecast';
 import { directionLabel, PERFORMANCE_RATIO, type SolarSettings } from './solar-settings';
 
@@ -36,7 +51,7 @@ export function renderSolar(container: HTMLElement, f: Forecast, s: SolarSetting
     );
   const legend = `<span class="dc-key"><i class="dc-swatch-bar dc-swatch-sun"></i>Einstrahlung auf die Module W/m²</span>
     <span class="dc-key muted">${s.tilt}° geneigt, Richtung ${directionLabel(s.bearing)}</span>`;
-  const { scroller, inner, strip } = frame(container, summary, legend, n, f.nowIndex);
+  const { plot, scroller, inner, strip } = frame(container, summary, legend, n, f.nowIndex);
   container.querySelector('.dc-stats')!.classList.add('dc-stats-2');
 
   // ---- Stundenverlauf der Modul-Einstrahlung (heute ab 0 Uhr bis 48 h ab jetzt) ----
@@ -58,12 +73,9 @@ export function renderSolar(container: HTMLElement, f: Forecast, s: SolarSetting
   hourly.forEach((h, i) => {
     if (!h.isDay) el('rect', { x: COL * i, y: top, width: COL, height: plotH, class: 'dc-night' }, svg);
   });
-  for (const v of [500, 1000]) {
-    if (v > maxGti) continue;
-    const gy = top + plotH - (v / maxGti) * plotH;
-    el('line', { x1: 0, x2: W, y1: gy, y2: gy, class: 'dc-grid' }, svg);
-    el('text', { x: 4, y: gy - 3, class: 'dc-axis' }, svg).textContent = `${v}`;
-  }
+  const gy = (v: number) => top + plotH - (v / maxGti) * plotH;
+  const ticks = niceTicks(0, maxGti, 3).filter((v) => v > 0);
+  for (const v of ticks) el('line', { x1: 0, x2: W, y1: gy(v), y2: gy(v), class: 'dc-grid' }, svg);
   el('line', { x1: 0, x2: W, y1: top + plotH, y2: top + plotH, class: 'dc-base' }, svg);
   dayMarkers(svg, hourly, top, top + plotH);
   const barW = COL - 8;
@@ -83,7 +95,13 @@ export function renderSolar(container: HTMLElement, f: Forecast, s: SolarSetting
     )
     .join('');
   inner.append(svg, strip);
-  attachHover(scroller, svg, strip, H, n);
+  yAxis(plot, H, ticks.map((v) => ({ y: gy(v) - 3, text: v.toLocaleString('de-DE') })));
+  attachHover(scroller, svg, strip, H, n, (i) => {
+    const h = hourly[i];
+    return `<strong>${when(h, hourly[0])}</strong><span>${Math.round(h.gti)} W/m²</span>${
+      h.cloudCover != null ? `<span class="dc-tip-muted">Bewölkung ${Math.round(h.cloudCover)} %</span>` : ''
+    }`;
+  });
 
   // ---- 7-Tage-Übersicht ----
   const table = document.createElement('table');
