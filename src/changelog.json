@@ -4,7 +4,7 @@
       "id": 10,
       "date": "2026-12-23",
       "changes": [
-        "Das Widget aktualisiert sich zuverlässiger: Fehlt gerade die Verbindung, holt es die Aktualisierung nach, sobald wieder Internet da ist. Auch beim Öffnen der App wird es aufgefrischt."
+        "Das Widget aktualisiert sich zuverlässiger von selbst. Fehlt gerade die Verbindung, holt es die Aktualisierung nach, sobald wieder Internet da ist. Auch beim Öffnen der App wird es aufgefrischt."
       ]
     },
     {

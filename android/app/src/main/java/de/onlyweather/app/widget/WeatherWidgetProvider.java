@@ -20,7 +20,8 @@ import de.onlyweather.app.R;
  * für die nächsten Stunden Icon, Regenwahrscheinlichkeit und Temperaturkurve.
  *
  * Der Ort ist der, den die App zuletzt angezeigt hat (siehe WidgetPlugin). Das System aktualisiert
- * alle 30 Minuten, der Knopf oben rechts sofort. Scheitert die Abfrage, holt WidgetRetryJob sie nach.
+ * alle 30 Minuten, der Knopf oben rechts sofort. Weil der Takt des Systems ausbleiben kann, läuft
+ * zusätzlich WidgetRefreshJob; er holt auch gescheiterte Abfragen nach.
  */
 public class WeatherWidgetProvider extends AppWidgetProvider {
     static final String ACTION_REFRESH = "de.onlyweather.app.widget.REFRESH";
@@ -63,12 +64,18 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         update(context, mgr, new int[]{id}, false);
     }
 
+    @Override
+    public void onDisabled(Context context) {
+        WidgetRefreshJob.cancel(context);
+    }
+
     private void update(Context context, AppWidgetManager mgr, int[] ids, boolean force) {
         final PendingResult result = goAsync();
         final Context app = context.getApplicationContext();
+        WidgetRefreshJob.ensurePeriodic(app);
         new Thread(() -> {
             try {
-                if (!refresh(app, mgr, ids, force)) WidgetRetryJob.schedule(app);
+                if (!refresh(app, mgr, ids, force)) WidgetRefreshJob.retry(app);
             } finally {
                 result.finish();
             }

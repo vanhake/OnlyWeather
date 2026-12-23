@@ -75,8 +75,8 @@ Der Hintergrund ist ein gemaltes Wetterbild (Sonne mit Lichtstrahlen, Haufen- un
 Nebelschwaden, Niesel, Regen, Schnee, Gewitter mit Blitz, nachts Mond und Sterne). Es entsteht im Code
 (`WidgetBackground.java`), ohne Bilddateien, und passt sich der Widget-Größe an. Das
 Widget lässt sich in Breite und Höhe anpassen, je nach Breite erscheinen 3 bis 8 Spalten. Es
-aktualisiert sich alle 30 Minuten und beim Öffnen der App. Scheitert die Abfrage, z. B. ohne Netz, holt
-`WidgetRetryJob` sie nach, sobald wieder eine Verbindung besteht. ⟳ oben rechts lädt sofort neu, ein
+aktualisiert sich etwa alle 30 Minuten und beim Öffnen der App. Weil der Widget-Takt von Android ausbleiben
+kann, läuft dafür zusätzlich `WidgetRefreshJob`, der auch gescheiterte Abfragen nachholt. ⟳ oben rechts lädt sofort neu, ein
 Tippen auf das Widget öffnet die App.
 
 ### Benachrichtigungen bei Unwetter (Android)
