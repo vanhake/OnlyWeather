@@ -20,7 +20,7 @@ import de.onlyweather.app.R;
  * für die nächsten Stunden Icon, Regenwahrscheinlichkeit und Temperaturkurve.
  *
  * Der Ort ist der, den die App zuletzt angezeigt hat (siehe WidgetPlugin). Das System aktualisiert
- * alle 30 Minuten, der Knopf oben rechts sofort.
+ * alle 30 Minuten, der Knopf oben rechts sofort. Scheitert die Abfrage, holt WidgetRetryJob sie nach.
  */
 public class WeatherWidgetProvider extends AppWidgetProvider {
     static final String ACTION_REFRESH = "de.onlyweather.app.widget.REFRESH";
@@ -68,19 +68,27 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         final Context app = context.getApplicationContext();
         new Thread(() -> {
             try {
-                refresh(app, mgr, ids, force);
+                if (!refresh(app, mgr, ids, force)) WidgetRetryJob.schedule(app);
             } finally {
                 result.finish();
             }
         }, "OnlyWeather-Widget").start();
     }
 
-    private static void refresh(Context context, AppWidgetManager mgr, int[] ids, boolean force) {
+    /** Aktualisiert alle Widgets, sofern die Daten veraltet sind. Nicht im Hauptthread aufrufen. */
+    static boolean refreshAll(Context context) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+        int[] ids = mgr.getAppWidgetIds(new ComponentName(context, WeatherWidgetProvider.class));
+        return ids == null || ids.length == 0 || refresh(context, mgr, ids, false);
+    }
+
+    /** @return false, wenn die Abfrage gescheitert ist und nachgeholt werden sollte */
+    private static boolean refresh(Context context, AppWidgetManager mgr, int[] ids, boolean force) {
         WidgetStore.Place place = WidgetStore.getPlace(context);
         if (place == null) {
             for (int id : ids) mgr.updateAppWidget(id, build(context, mgr, id, null, null,
                     "OnlyWeather öffnen, um einen Ort zu wählen.", false));
-            return;
+            return true;
         }
         long now = System.currentTimeMillis();
         WidgetStore.Cached cached = WidgetStore.getForecast(context, place);
@@ -89,18 +97,20 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
 
         for (int id : ids) mgr.updateAppWidget(id, build(context, mgr, id, place, data,
                 data == null ? "Lade Vorhersage …" : null, stale));
-        if (!stale) return;
+        if (!stale) return true;
 
         String message = null;
+        boolean ok = false;
         try {
             String json = WidgetWeather.fetch(place.lat, place.lon, place.model);
             WidgetWeather fresh = WidgetWeather.parse(json, System.currentTimeMillis());
             if (fresh != null) {
                 // Ort könnte in der Zwischenzeit gewechselt sein
                 WidgetStore.Place current = WidgetStore.getPlace(context);
-                if (current != null && !current.key().equals(place.key())) return;
+                if (current != null && !current.key().equals(place.key())) return true;
                 WidgetStore.putForecast(context, place, json, System.currentTimeMillis());
                 data = fresh;
+                ok = true;
             } else if (data == null) {
                 message = "Vorhersage nicht verfügbar.";
             }
@@ -108,6 +118,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             if (data == null) message = "Keine Verbindung zum Datendienst.";
         }
         for (int id : ids) mgr.updateAppWidget(id, build(context, mgr, id, place, data, message, false));
+        return ok;
     }
 
     private static WidgetWeather parseOrNull(WidgetStore.Cached cached, long now) {
